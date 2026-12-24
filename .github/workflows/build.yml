@@ -2,6 +2,8 @@ name: Build APK
 # Every push builds an APK (Actions > the run > Artifacts). On main, a version (version.txt) that has no release yet gets one.
 on:
   push:
+    branches: ['**']
+    paths-ignore: ['hub/**', '*.md']
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,8 +22,7 @@ jobs:
           PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         run: |
           if [ -z "$KS" ] || [ -z "$PASS" ]; then
-            if [ "$GITHUB_REF" = refs/heads/main ]; then echo "::error::The secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASS are missing"; exit 1; fi
-            echo "::warning::No signing secrets: this test APK has a throwaway key and cannot update another one"; exit 0
+            echo "::warning::No signing secrets: this APK has a throwaway key and cannot update another one, so no release is made from it"; exit 0
           fi
           printf '%s' "$KS" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/itsonme.jks"
           keytool -list -keystore "$RUNNER_TEMP/itsonme.jks" -storepass "$PASS" -alias itsonme > /dev/null || { echo "::error::The password does not open the key: copy the two secrets again"; exit 1; }
@@ -39,5 +40,9 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          if gh release view "v$V" > /dev/null 2>&1; then exit 0; fi
-          gh release create "v$V" dist/ItsOnMe.apk --target "$GITHUB_SHA" --title "It's On Me! $V" --generate-notes
+          if [ -z "$ITSONME_KEYSTORE" ] || gh release view "v$V" > /dev/null 2>&1; then exit 0; fi
+          gh release create "v$V" dist/ItsOnMe.apk --target "$GITHUB_SHA" --title "It's On Me! $V" --notes-file notes.md
+          # the game and Agora read this file to see that there is a new version
+          printf '{"versionCode": %s, "versionName": "%s", "apk": "https://github.com/%s/releases/download/v%s/ItsOnMe.apk"}\n' "$(sed -n 2p version.txt | tr -d '\r ')" "$V" "$GITHUB_REPOSITORY" "$V" > hub/feed.json
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hub/feed.json; git diff --cached --quiet || { git commit -qm "Feed: $V [skip ci]"; git pull -q --rebase origin main; git push -q origin HEAD:main; }

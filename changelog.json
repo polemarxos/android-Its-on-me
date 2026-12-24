@@ -1,0 +1,14 @@
+[
+  {
+    "version": "0.15.0",
+    "date": "2026-12-24",
+    "changes": [
+      "First public version: five places with their own bosses, seven heroes, 90 stars and 24 awards.",
+      "The game now finds and installs its own updates. You can also check from the settings."
+    ],
+    "changes_el": [
+      "Πρώτη δημόσια έκδοση: πέντε μαγαζιά με τα αφεντικά τους, επτά ήρωες, 90 αστέρια και 24 βραβεία.",
+      "Το παιχνίδι βρίσκει και βάζει μόνο του τις νέες εκδόσεις. Μπορείς να ψάξεις και από τις Επιλογές."
+    ]
+  }
+]
