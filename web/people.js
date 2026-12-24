@@ -53,7 +53,7 @@ function folkBody(g,p,I){const F=c=>{g.fillStyle=c},r=(x,y,w,h)=>g.fillRect(x,y,
 function folkHead(g,p,I){const y=-1.24;g.strokeStyle=I;g.lineWidth=.055;const ell=(x,yy,a,b,c)=>{g.beginPath();g.ellipse(x,yy,a,b,0,0,7);g.fillStyle=c;g.fill();g.stroke()};
  ell(0,y,p.s==='f'?.29:.31,.33,p.sk);g.fillStyle=p.h;
  const top=(l,rr)=>{g.beginPath();g.arc(0,y-.06,.32,Math.PI*1.02,Math.PI*1.99);g.quadraticCurveTo(rr,y-.2,0,y-.18);g.quadraticCurveTo(l,y-.1,-.32,y-.04);g.closePath();g.fill();g.stroke()};
- if(p.be){g.beginPath();g.moveTo(-.3,y+.02);g.quadraticCurveTo(-.3,y+.42,.03,y+.4);g.quadraticCurveTo(.31,y+.38,.3,y+.04);g.quadraticCurveTo(.2,y+.12,.08,y+.09);g.quadraticCurveTo(-.12,y+.1,-.3,y+.02);g.fill();g.stroke()}
+ if(p.be){g.beginPath();g.moveTo(-.305,y-.03);g.quadraticCurveTo(-.33,y+.4,.03,y+.44);g.quadraticCurveTo(.33,y+.4,.305,y);g.quadraticCurveTo(.27,y+.12,.2,y+.12);g.quadraticCurveTo(.09,y+.1,-.03,y+.13);g.quadraticCurveTo(-.2,y+.17,-.23,y-.02);g.closePath();g.fill();g.stroke()}
  if(p.hs==='short')top(-.1,.2);
  if(p.hs==='quiff'){g.beginPath();g.moveTo(-.33,y-.02);g.quadraticCurveTo(-.36,y-.42,.02,y-.42);g.quadraticCurveTo(.42,y-.56,.36,y-.18);g.quadraticCurveTo(.1,y-.24,-.2,y-.14);g.closePath();g.fill();g.stroke()}
  if(p.hs==='sides'||p.hs==='bald'){for(const q of[-1,1]){g.beginPath();g.ellipse(q*.28,y-.02,.085,.15,0,0,7);g.fill();g.stroke()}if(p.hs==='sides'){g.lineWidth=.03;g.strokeStyle=p.h;g.beginPath();for(const x of[-.1,0,.1]){g.moveTo(x-.1,y-.3);g.quadraticCurveTo(x,y-.38,x+.12,y-.29)}g.stroke();g.strokeStyle=I}}
@@ -64,7 +64,10 @@ function folkHead(g,p,I){const y=-1.24;g.strokeStyle=I;g.lineWidth=.055;const el
  if(p.hat==='cap'){g.fillStyle='#6b5a45';g.beginPath();g.ellipse(-.02,y-.26,.38,.17,-.08,0,7);g.fill();g.stroke();g.fillStyle='#54452f';g.beginPath();g.roundRect(.04,y-.22,.38,.08,.04);g.fill();g.stroke()}
  if(p.hat==='straw'){g.fillStyle='#e6c878';g.beginPath();g.ellipse(0,y-.2,.52,.11,0,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(-.27,y-.22);g.quadraticCurveTo(-.24,y-.52,0,y-.52);g.quadraticCurveTo(.24,y-.52,.27,y-.22);g.closePath();g.fill();g.stroke();g.fillStyle='#d63a2c';g.fillRect(-.26,y-.31,.52,.07)}
  if(p.ear){g.fillStyle='#ffd15c';for(const x of p.hs==='long'?[-.27]:[-.29,.28]){g.beginPath();g.arc(x,y+.15,.055,0,7);g.fill();g.lineWidth=.03;g.stroke()}}}
-function folkFace(g,p,I){const y=-1.24;g.strokeStyle=I;
+/* στόμα: ανοιχτό όταν φωνάζει. Με μουστάκι ή μούσι φαίνεται από κάτω */
+function mouth(g,p,I,open){const y=-1.24+(p.mo||p.be?.225:.18);g.strokeStyle=I;g.lineWidth=.03;g.fillStyle='#8c2230';g.beginPath();if(open){g.ellipse(.09,y,.085,.07,0,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.fillRect(.035,y-.055,.11,.03)}else if(p.be){g.ellipse(.09,y,.085,.04,0,0,7);g.fill();g.lineWidth=.025;g.stroke();g.fillStyle='#fff';g.fillRect(.035,y-.024,.11,.022)}else{g.lineWidth=.045;g.lineCap='round';g.moveTo(.0,y+.015);g.quadraticCurveTo(.09,y-.035,.18,y+.015);g.stroke()}}
+function folkFace(g,p,I,open){const y=-1.24;if(p.s!=='f')mouth(g,p,I,open);g.strokeStyle=I;
  if(p.s==='f'){g.fillStyle='#c9384a';g.beginPath();g.ellipse(.09,y+.18,.075,.04,0,0,7);g.fill();g.lineWidth=.03;g.beginPath();for(const x of[-.02,.18]){g.moveTo(x-.05,y-.03);g.lineTo(x-.085,y-.07)}g.stroke();g.fillStyle='#e2796a55';for(const x of[-.14,.2]){g.beginPath();g.arc(x,y+.1,.055,0,7);g.fill()}}
+ if(p.be&&!p.mo){g.fillStyle=p.h;g.beginPath();g.ellipse(.09,y+.14,.15,.045,0,0,7);g.fill();g.lineWidth=.022;g.stroke()}
  if(p.mo){g.fillStyle=p.h;g.beginPath();g.ellipse(.09,y+.12,.17,.06,0,0,7);g.fill();g.lineWidth=.025;g.stroke()}
  if(p.gl){g.lineWidth=.035;g.fillStyle='#ffffff55';for(const x of[-.03,.19]){g.beginPath();g.arc(x,y,.095,0,7);g.fill();g.stroke()}g.beginPath();g.moveTo(-.12,y);g.lineTo(-.29,y-.03);g.stroke()}}
