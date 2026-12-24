@@ -103,7 +103,7 @@ function anim(e,rd,gd,P,T,re){const o=e.o,m=F3.m[e.n],me=e.me,dead=me?!!o.dead:o
  for(const sd of[1,-1]){const f=(s.ph+(sd>0?0:.5))%1,st=f<.5?1-4*f:-Math.cos((f-.5)*TAU),lf=f<.5?0:Math.sin((f-.5)*TAU);const h=[sd*m.lx,0,.8];let tx=sd*m.lx*1.1+lx/ln*st*stride*A,ty=-ly/ln*st*stride*A+.02,tz=.105+lf*.17*A-bob;const lie=Math.min(1,k*2);tx+=(sd*.24-tx)*lie;ty+=((sd>0?-.22:-.05)-ty)*lie*Math.sin(Math.min(1,k)*Math.PI*.8+.3);tz+=(.13-tz)*lie;
   const[kn,an]=ik(h,[tx,ty,tz],.36,.34,[sd*.12,-1,0]);const ff=[0,-1,.0001];put(N+'.leg',M(hips,bone(h,kn,ff)),M(hips,bone(kn,an,ff),tr(0,0,.36)));put(N+'.foot',M(hips,tr(...an),rz(sd*.14),rx((f>.5?.5*Math.sin((f-.5)*TAU*1)*A:0)-.5*lie),sd<0?sc(-1,1,1):I))}
  for(const w of e.wear)put('hat.'+w,w==='kaskol'?hips:head,w==='kaskol'?chest:head);
- if(e.tray)put('x.tray',M(chest,tr(.24,-.68,1.16),rz(-.15),rx(1.45)));if(o.blind>0&&!o.drunk&&!k)put('x.octo',M(head,tr(0,0,.12),sc(.84)));if(o.slow>0&&!k)put('x.yog',head);
+ if(e.tray)put('x.tray',M(chest,tr(.24,-.74,1.16),rz(-.15),rx(1.45)));if(o.blind>0&&!o.drunk&&!k)put('x.octo',M(head,tr(0,0,.12),sc(.84)));if(o.slow>0&&!k)put('x.yog',head);
  const pj=p=>[p[0],-(p[1]*SI+p[2]*CO)];e.g=g;e.head=pj(ap(head,[0,0,0]));e.hand=pj(hand);e.back=hand[1]>ap(chest,[0,0,1.2])[1]+.04;e.it=k?null:it;e.iv=iv;e.k=k;e.gz=z*2.2;e.lie=[Math.sin(s.rot)*fall,Math.cos(s.rot)*fall*SI];e.wind=wind;e.rotz=s.rot}
 /* όλοι μαζί, μία φορά ανά καρέ. px: εικονοστοιχεία ανά μονάδα */
 function prep(L,px,T,P,fix){if(!ok)return false;tick++;const now=performance.now(),rd=fix||cl((now-last)/1000,0,.05);last=now;let gd=T-lastT;lastT=T;if(gd>.25)gd=.05;const re=gd<0;if(re)gd=0;
@@ -115,8 +115,11 @@ if(tick%200===0)for(const k in ST)if(ST[k].seen<tick-200)delete ST[k];
  const q=px*Q*Math.min(1,Math.sqrt(3.4e6/(tot*px*px)));let x=0,y=0,h=0,W=0;const mw=2048;for(const e of[...L].sort((a,b)=>(b.T+b.B)*b.z-(a.T+a.B)*a.z)){e.q=q*e.z;const w=Math.ceil(2*e.X*e.q)+2,hh=Math.ceil((e.T+e.B)*e.q)+2;if(x+w>mw){x=0;y+=h;h=0}e.r=[x,y,w,hh];x+=w;h=Math.max(h,hh);W=Math.max(W,x)}
  const HH=y+h;if(W>CW||HH>CH){CW=Math.max(CW,Math.min(mw,Math.ceil(W/256)*256));CH=Math.max(CH,Math.ceil(HH/256)*256);cv.width=CW;cv.height=CH}
  gl.depthMask(true);gl.disable(gl.BLEND);gl.viewport(0,0,CW,CH);gl.scissor(0,0,CW,CH);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- for(const e of L){const[a,b,w,h]=e.r;gl.viewport(a,CH-b-h,w,h);gl.scissor(a,CH-b-h,w,h);gl.uniform4f(U.V,2*e.q/w,2*e.q/h,2*(e.X*e.q+1)/w-1,1-2*(e.T*e.q+1)/h);gl.uniform1f(U.gz,e.gz);const m=F3.m[e.n];gl.uniform1i(U.pt,m.pt);const c=e.c2||m.c2;if(c)gl.uniform3f(U.c2,parseInt(c.slice(1,3),16)/255,parseInt(c.slice(3,5),16)/255,parseInt(c.slice(5,7),16)/255);
-  const dr=([k,A,B])=>{const p=parts[k];if(!p)return;gl.uniform4fv(U.A,A);gl.uniform4fv(U.B,B);gl.bindVertexArray(p.va);gl.drawElements(gl.TRIANGLES,p.m,gl.UNSIGNED_SHORT,0)};let veil=null;for(const q of e.g)if(q[0]==='hat.veil')veil=q;else dr(q);if(veil){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);dr(veil);gl.disable(gl.BLEND)}}
+ for(const e of L)paint(e,0,0);
  gl.bindVertexArray(null);return true}
+function paint(e,cx,cy){const[a,b,w,h]=e.r;gl.viewport(a,CH-b-h,w,h);gl.scissor(a,CH-b-h,w,h);gl.uniform4f(U.V,2*e.q/w,2*e.q/h,2*((e.X-cx)*e.q+1)/w-1,1-2*((e.T-cy)*e.q+1)/h);gl.uniform1f(U.gz,e.gz);const m=F3.m[e.n];gl.uniform1i(U.pt,m.pt);const c=e.c2||m.c2;if(c)gl.uniform3f(U.c2,parseInt(c.slice(1,3),16)/255,parseInt(c.slice(3,5),16)/255,parseInt(c.slice(5,7),16)/255);
+  const dr=([k,A,B])=>{const p=parts[k];if(!p)return;gl.uniform4fv(U.A,A);gl.uniform4fv(U.B,B);gl.bindVertexArray(p.va);gl.drawElements(gl.TRIANGLES,p.m,gl.UNSIGNED_SHORT,0)};let veil=null;for(const q of e.g)if(q[0]==='hat.veil')veil=q;else dr(q);if(veil){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);dr(veil);gl.disable(gl.BLEND)}}
+/* πορτρέτο για τα μενού: μία ακίνητη εικόνα, χωρίς να πειράξει το παιχνίδι */
+function shot(e,z,cx,cy,n=208){if(!ok)return'';const a=last,b=lastT;for(let i=0;i<14;i++)anim(e,.08,.08,null,0,false);last=a;lastT=b;ST[e.id].bl=1;anim(e,.01,.01,null,0,false);delete ST[e.id];e.X=n/2/z;e.T=e.B=n/2/z;e.q=z;e.z=1;const w=Math.max(CW,n),h=Math.max(CH,n);if(w>CW||h>CH){CW=w;CH=h;cv.width=w;cv.height=h}e.r=[0,0,n,n];gl.viewport(0,0,CW,CH);gl.scissor(0,0,CW,CH);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);paint(e,cx,cy);gl.bindVertexArray(null);const c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(cv,0,0,n,n,0,0,n,n);return c.toDataURL()}
 const blit=(g,e)=>g.drawImage(cv,e.r[0],e.r[1],e.r[2],e.r[3],-e.X-1/e.q,-e.T-1/e.q,e.r[2]/e.q,e.r[3]/e.q);
-return{prep,blit,get ok(){return ok},SI,ST,cv,has:n=>!!F3.m[n]}})();
+return{prep,blit,shot,get ok(){return ok},SI,ST,cv,has:n=>!!F3.m[n]}})();
