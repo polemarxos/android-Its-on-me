@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
                 if (!HOST.equals(q.getUrl().getHost())) return null;
                 String p = q.getUrl().getPath();
                 p = p == null || p.length() < 2 ? "index.html" : p.substring(1);
-                try { return new WebResourceResponse(mime(p), p.endsWith(".woff2") ? null : "utf-8", getAssets().open(p)); }
+                try { return new WebResourceResponse(mime(p), p.endsWith(".woff2") || p.endsWith(".webp") ? null : "utf-8", getAssets().open(p)); }
                 catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", Collections.emptyMap(), new java.io.ByteArrayInputStream(new byte[0])); }
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) { return !HOST.equals(q.getUrl().getHost()); }
@@ -87,6 +87,7 @@ public class MainActivity extends Activity {
         if (p.endsWith(".js")) return "text/javascript";
         if (p.endsWith(".css")) return "text/css";
         if (p.endsWith(".woff2")) return "font/woff2";
+        if (p.endsWith(".webp")) return "image/webp";
         return "application/octet-stream";
     }
 
