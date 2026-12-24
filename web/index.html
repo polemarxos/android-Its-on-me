@@ -102,8 +102,8 @@ let W,H,S,ox,oy,dpr,lvl=0,mode='menu',T=0,pl,en,fl,it,parts,dec,txt,wave,ts=.03,
 let ac=null,out,bus={},dst,nb,mute=false,beat=0,bi=0;
 const wake=()=>{try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.connect(ac.createDynamicsCompressor()).connect(ac.destination);for(const k of['vox','fx','amb','mus']){bus[k]=ac.createGain();bus[k].connect(out)}dst=bus.fx;volumes();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;loadSnd()}if(ac.state==='suspended')ac.resume()}catch(e){}};
 const volumes=()=>{for(const k in bus)bus[k].gain.value=(opt[k]/80)**2};
-function tone(f,d,v,ty='sine',to=f,at=0){if(!ac||mute)return;const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(dst);o.start(t);o.stop(t+d)}
-function hiss(d,v,f,ty='highpass',at=0){if(!ac||mute)return;const s=ac.createBufferSource(),q=ac.createBiquadFilter(),a=ac.createGain(),t=ac.currentTime+at;s.buffer=nb;q.type=ty;q.frequency.value=f;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q).connect(a).connect(dst);s.start(t,Math.random()*.5);s.stop(t+d)}
+function tone(f,d,v,ty='sine',to=f,at=0){if(!ac||mute||ac.state!=='running')return;const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(dst);o.start(t);o.stop(t+d)}
+function hiss(d,v,f,ty='highpass',at=0){if(!ac||mute||ac.state!=='running')return;const s=ac.createBufferSource(),q=ac.createBiquadFilter(),a=ac.createGain(),t=ac.currentTime+at;s.buffer=nb;q.type=ty;q.frequency.value=f;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q).connect(a).connect(dst);s.start(t,Math.random()*.5);s.stop(t+d)}
 const SFX={smash(){hiss(.25,.35,2600);for(let i=0;i<6;i++)tone(rnd(1800,4600),rnd(.05,.2),.05,'triangle',1500,i*.025)},thud(){tone(120,.2,.5,'sine',45);hiss(.1,.3,700,'lowpass')},whoosh(){hiss(.18,.14,900,'bandpass')},grab(){tone(700,.06,.1,'square',1000)},tray(){tone(900,.6,.14,'sine',880);tone(1430,.5,.1,'sine',1400);tone(2210,.35,.07)},wood(){tone(210,.12,.4,'square',90);hiss(.2,.3,1300,'bandpass')},lose(){tone(300,.7,.2,'sawtooth',60)},splat(){hiss(.2,.4,600,'lowpass');tone(180,.18,.25,'sine',60)},coin(){tone(1300,.07,.07,'square');tone(1750,.16,.07,'square',1750,.06)},bong(){tone(520,.7,.2,'sine',510);tone(1240,.4,.1,'sine',1200)},win(){[392,494,587,784].forEach((f,i)=>tone(f,.25,.12,'triangle',f,i*.09))}};
 SFX.bottle=SFX.smash;SFX.table=()=>{SFX.wood();SFX.smash()};
 /* ηχογραφημένοι ήχοι: μέχρι να φορτώσουν (ή αν δεν φορτώσουν) παίζουν οι συνθετικοί από πάνω */
@@ -124,7 +124,7 @@ function ambience(){if(!ac)return;const t=ac.currentTime,slow=mode==='play'?clam
 const sfx=n=>{play(n);evs.push(n)};
 /* μπουζούκι που ακολουθεί τον χρόνο: δικό μου μοτίβο */
 const TUNE=[0,7,3,7, 1,7,4,7, 0,7,3,8, 7,4,3,1], ROOT=294;
-function music(dt){dst=bus.mus;beat+=dt;while(beat>.17){beat-=.17;const n=TUNE[bi%16],f=ROOT*2**(n/12)*(bi%32>15?1.3348:1);const k=clamp(ts,.25,1);tone(f*(.94+.06*k),.22/k**.5,.05,'triangle');tone(f*2.003,.12,.02,'sawtooth');if(bi%4===0)tone(f/4,.25,.09,'triangle');bi++}dst=bus.fx}
+function music(dt,k=clamp(ts,.25,1),q=1){if(!ac||ac.state!=='running')return;dst=bus.mus;beat+=dt;while(beat>.17){beat-=.17;const n=TUNE[bi%16],f=ROOT*2**(n/12)*(bi%32>15?1.3348:1);tone(f*(.94+.06*k),.22/k**.5,.05*q,'triangle');tone(f*2.003,.12,.02*q,'sawtooth');if(bi%4===0)tone(f/4,.25,.09*q,'triangle');bi++}dst=bus.fx}
 
 const CUP=z=>`<svg width="${z}" height="${z}" viewBox="0 0 32 32" stroke="#241a2b" stroke-width="2.600" stroke-linejoin="round"><path d="M8 7H3c0 6 2 9 7 10M24 7h5c0 6-2 9-7 10" fill="none"/><path d="M8 4h16v7c0 6-3 10-8 10s-8-4-8-10z" fill="#ffc93c"/><path d="M14 21h4v4h-4zM9 25h14v4H9z" fill="#ffc93c"/></svg>`;
 const HEART=f=>`<svg width="19" height="18" viewBox="0 0 20 18"><path d="M10 17C4 12 1 9 1 5.500A4.500 4.500 0 0 1 10 4a4.500 4.500 0 0 1 9 1.500C19 9 16 12 10 17z" fill="${f?'#ff5a49':'#ffffff2e'}"/></svg>`,COIN=z=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.500" fill="#ffc93c" stroke="#241a2b" stroke-width="2.500"/><path d="M16 8.300a5 5 0 1 0 0 7.400M6.500 10.700h6.500M6.500 13.500h6" fill="none" stroke="#241a2b" stroke-width="2.200" stroke-linecap="round"/></svg>`;
@@ -530,6 +530,7 @@ function frame(rt){OB=obst();
  if(mode==='play'){input();const m=Math.min(1,Math.hypot(pl.mx,pl.my));let to=m>.05?.12+.88*m:.03;if(burst>0){burst-=rt;to=1}ts+=(to-ts)*Math.min(1,rt*(to>ts?16:22));const dt=rt*ts;sim(dt);music(dt);
   if(step===0&&moved>.5)step=1;toast-=rt;const tp=lvl===0&&opt.hint?step===4&&nearT()?TIPS[6]:TIPS[step]||'':'';if($('tip').textContent!==tp){$('tip').textContent=tp;$('tip').style.display=tp?'block':'none'}}
  else if(mode==='won'||mode==='dead'){if(!endT){deadT=pick(LOSE);$('tip').style.display='none';$('tip').textContent=''}endT+=rt;pl.mx=pl.my=0;sim(rt*(endT<.7?.22:.6));if(mode==='won'&&endT>1.3)replay()}
+ else if(mode==='menu')music(rt*.8,1,.6);
  flash=Math.max(0,flash-rt*3);
  if(mode==='replay'){const a=rp|0;rp+=rt*60;if(rp>=rec.length+40)rp=0;for(let i=a+1;i<=Math.min(rp|0,rec.length-1);i++)for(const n of rec[i].ev)play(n);draw(rec[Math.min(rp|0,rec.length-1)])}
  else draw(live())}
@@ -537,6 +538,8 @@ let last=0,manual=false,quiet=false;function loop(t){requestAnimationFrame(loop)
 window.kv={tun:(a,b)=>{toast=0;place=a;if(b!==undefined)fest=b},px:()=>px,ls:()=>ls,ev,ACH,awards,setPlace:p=>{place=p},get mission(){return mission},setFest:f=>fest=f,festOf,setpil:a=>pil=a,settabs:a=>{tabs=a},frame0:()=>draw(live()),opt:()=>opt,ico,pause,options,howto,get step(){return step},set step(v){step=v},voiceKey,say,VB:()=>VB,talk,said,play,snd:()=>({buf,amb,ac}),wake,night,home,shop,deal,again,flip,sv:()=>sv,set:o=>{sv=Object.assign(FRESH(),o)},cards:()=>cards,setCards:a=>{cards=new Set(a)},live:n=>lives=n,get lives(){return lives},get tabs(){return tabs},get pud(){return pud},give:k=>{pl.hold=k;pl.dur=3;pl.pn=2},guy,item,ctx:g,setT:t=>T=t,act,start,frame,man:v=>manual=v,quiet:v=>quiet=v,setJ:(x,y)=>{joy=(x||y)?{id:-1,x:0,y:0,dx:x,dy:y}:null},LV,replayAt:n=>{rp=n},get s(){return{pl,en,fl,it,txt,mode,T,lvl,rec,wave,ts}}};
 /* ήχος: σταματάει όταν φεύγεις από το παιχνίδι. Κουμπί «πίσω» του Android */
 document.addEventListener('visibilitychange',()=>{joy=null;if(!ac)return;document.hidden?ac.suspend():ac.resume()});
+/* ο ήχος ξεκινάει μόλις ανοίξει το παιχνίδι. Σε browser που το απαγορεύει, με το πρώτο άγγιγμα */
+for(const n of['pointerdown','keydown'])addEventListener(n,wake,true);wake();
 window.BACKKEY=()=>{if(mode==='play'){pause();return true}if(goBack){const f=goBack;f();return true}return false};
 menu();requestAnimationFrame(loop);
 }
