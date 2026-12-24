@@ -1,0 +1,43 @@
+name: Build APK
+# Every push builds an APK (Actions > the run > Artifacts). On main, a version (version.txt) that has no release yet gets one.
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Signing key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PASS" ]; then
+            if [ "$GITHUB_REF" = refs/heads/main ]; then echo "::error::The secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASS are missing"; exit 1; fi
+            echo "::warning::No signing secrets: this test APK has a throwaway key and cannot update another one"; exit 0
+          fi
+          printf '%s' "$KS" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/itsonme.jks"
+          keytool -list -keystore "$RUNNER_TEMP/itsonme.jks" -storepass "$PASS" -alias itsonme > /dev/null || { echo "::error::The password does not open the key: copy the two secrets again"; exit 1; }
+          echo "ITSONME_KEYSTORE=$RUNNER_TEMP/itsonme.jks" >> "$GITHUB_ENV"
+      - name: Build
+        env: { ITSONME_KEYSTORE_PASS: '${{ secrets.ANDROID_KEYSTORE_PASS }}' }
+        run: |
+          gradle --no-daemon assembleRelease
+          v=$(sed -n 1p version.txt | tr -d '\r '); echo "V=$v" >> "$GITHUB_ENV"
+          mkdir dist && cp app/build/outputs/apk/release/app-release.apk dist/ItsOnMe.apk
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs dist/ItsOnMe.apk | grep SHA-256
+      - uses: actions/upload-artifact@v4
+        with: { name: ItsOnMe-apk, path: dist/* }
+      - name: Release
+        if: github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          if gh release view "v$V" > /dev/null 2>&1; then exit 0; fi
+          gh release create "v$V" dist/ItsOnMe.apk --target "$GITHUB_SHA" --title "It's On Me! $V" --generate-notes
