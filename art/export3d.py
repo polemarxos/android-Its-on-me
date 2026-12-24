@@ -112,7 +112,8 @@ if __name__=='__main__':
         META[nm]=dict(z=round(z,3),hx=round((.27 if F else .33)*w,3),lx=round(.155*w,3),c2=p.get('c2','#ffffff') if p['t'] in('stripe','floral','leopard') else 0,pt={'stripe':1,'floral':2,'leopard':3}.get(p['t'],0),dr=1 if p['t'] in('dress','floral','leopard') else 2 if p['t'] in('gown','robe') else 0,f=int(F),w=w)
         print(nm,sum(v[3]//3 for k,v in IDX.items() if k.startswith(nm+'.')),len(OUTB)//1024,flush=True)
     wipe();
-    for h in('captain','sombrero','crown','santa','wreath','summer','shades','mask','chef','kalim','veil'):part('hat.'+h,hatobjs(h),lambda c:0,.05,None,40);wipe()
+    for h in('captain','sombrero','crown','santa','wreath','summer','shades','mask','flat','top','laurel','chef','kalim','veil'):part('hat.'+h,hatobjs(h),lambda c:0,.05,None,40);wipe()
+    BW=mat('bwt','#a8221c',.35,(30,30,30,.3));part('hat.bow',[fuse([ball(s*.095,-.235,1.45,.085,.035,.06),ball(s*.14,-.23,1.45,.05,.04,.075)],BW,.011,3) for s in(-1,1)]+[ball(0,-.255,1.45,.034,.034,.038,BW)],lambda c:ss(.82,1.22,c.z),.05);wipe()
     C=cloth('ks','#1f4f94');W_=cloth('ksw','#f0ece0');part('hat.kaskol',[fuse([tube([(math.cos(a)*.19,math.sin(a)*.18-.02,1.5+.02*math.sin(a*2)) for a in[i*.3927 for i in range(17)]],.085)],C,.018,3,.02,.08),fuse([tube([(.09,-.2,1.47),(.13,-.36,1.25),(.14,-.36,.95)],[.075,.08,.075])],C,.016,3,.02,.08)]+[fuse([tube([(.14,-.365,z0),(.14,-.365,z0-.05)],.081)],W_,.014,1) for z0 in(1.12,1.0)],lambda c:ss(.82,1.22,c.z),.055);wipe()
     MT=mat('tr','#c6cad0',.2,Metallic=1);o=lathe([(0,-.012),(0,0),(.42,0),(.47,.035),(.48,.04),(.44,-.012),(0,-.012)],MT,48);o2=torus(.33,.006,(0,0,.003),(0,0,0),MT);part('x.tray',[o,o2],lambda c:0,.07,0);wipe()
     random.seed(2);O=mat('oct','#a8404a',.25,Coat_Weight=.6);Q=[ball(0,-.02,.42,.24,.24,.24),ball(0,-.12,.22,.2)]

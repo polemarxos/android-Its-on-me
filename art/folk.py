@@ -114,6 +114,7 @@ def build(p):
     if ex=='sash':
         for j,cc in enumerate(('#f4f1ea','#1f5a9c','#f4f1ea')):up.append(tube([(math.cos(a)*(.372*w)+.0,math.sin(a)*(.285*w)-.02,1.12+.3*math.cos(a)+(j-1)*.075) for a in[i*math.pi/12 for i in range(25)]],[.045]*25,cloth('ss%d'%(j%2),cc),10,2))
         up.append(ball(-.38*w,-.05,.83,.09,.06,.09,mat('gold2','#d9a53a',.2,Metallic=1)))
+    if ex=='strap':up.append(tube([(math.cos(a)*(.36*w),math.sin(a)*(.285*w)-.03,1.16+.28*math.cos(a)) for a in[i*math.pi/12 for i in range(25)]],[.026]*25,mat('stp','#2a1c14',.45),8,2))
     if ex=='pearls':
         up+=[ball(math.cos(a)*.2,-.09+math.sin(a)*.2,1.47-.12*max(0,-math.sin(a)),.034,.034,.034,mat('prl','#f4f1ea',.1,Coat_Weight=1)) for a in[i*6.283/20 for i in range(20)]]+[ball(.17,-.24,1.3,.05,.03,.05,mat('gold2','#d9a53a',.2,Metallic=1))]
     if ex=='open':
@@ -173,6 +174,19 @@ def hatobjs(k):
             for j in range(5):b=j*1.257;L.append(ball(c[0]+math.cos(b)*.036*abs(math.sin(a))+0,c[1]+math.cos(b)*.036*-math.cos(a),c[2]+math.sin(b)*.036,.028,.028,.028,mat('fw%d'%(i%3),('#f6f2ea','#e8a0b4','#e0b83a')[i%3],.6),None,10))
             L.append(ball(c[0]*1.05,c[1]*1.05,c[2],.02,.02,.02,mat('yc','#d9a020',.6),None,8))
         return L
+    if k=='beret':return [fuse([ball(.05,.03,.3,.43,.42,.12),ball(-.02,.0,.22,.36,.36,.1)],cloth('brt','#7c1f24'),.018,5,.02,.1),tube([(.05,.03,.4),(.07,.03,.47)],[.022,.016],cloth('brt','#7c1f24'))]
+    if k=='visor':return [torus(.365,.03,(0,.0,.16),(math.radians(5),0,0),cloth('vsb','#1c4a30'),(1,1.02,1.3)),fuse([ball(0,-.36,.15,.27,.2,.024)],mat('vis','#2f9a5a',.12,Coat_Weight=1),.011,2)]
+    if k=='flat':
+        C=cloth('flt','#5b5348');return [fuse([ball(0,.05,.29,.43,.44,.17),ball(0,-.16,.26,.36,.28,.12)],C,.018,4,.02,.1),fuse([ball(0,-.33,.16,.25,.17,.035)],cloth('flp','#463f36'),.013,2),ball(0,.04,.465,.03,.03,.02,C)]
+    if k=='top':
+        C=mat('tpk','#141318',.3,(60,60,8,.35),Coat_Weight=.3);return [lathe([(.33,.12),(.35,.14),(.335,.5),(.36,.78),(.35,.8),(0,.8)],C,64),lathe([(.33,.15),(.5,.13),(.56,.16),(.565,.175),(.5,.155),(.33,.18)],C,64,lambda a,z,r:0),lathe([(.352,.17),(.362,.18),(.352,.3),(.33,.3)],cloth('tpb','#a8221c'),64)]
+    if k=='laurel':
+        random.seed(5);L=[]
+        for s in(-1,1):
+            for i in range(13):
+                a=math.radians(90)+s*(.35+i*.205);R=.385
+                for q in(-1,1):L.append(ball(math.cos(a)*(R+.02*q),math.sin(a)*(R+.02*q),.2+.035*q+i*.006,.085,.032,.014,GO(),(q*.5,-.35*q,a+1.57*s+q*.45),12))
+        return L+[torus(.375,.014,(0,0,.2),(0,0,0),GO())]
     if k=='shades':
         G_=mat('sh','#08080b',.05,Coat_Weight=1);return [fuse([ball(s*.128,-.365,.022,.108,.022,.078)],G_,.009,3) for s in(-1,1)]+[tube([(-.05,-.38,.045),(0,-.39,.055),(.05,-.38,.045)],.014,G_)]+[tube([(s*.22,-.35,.045),(s*.35,-.1,.04)],.014,G_) for s in(-1,1)]
     if k=='mask':

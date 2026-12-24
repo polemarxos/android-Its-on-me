@@ -7,8 +7,8 @@ def fit(im,n=208,pad=4):
     b=im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox();im=im.crop(b);s=min((n-2*pad)/im.width,(n-2*pad)/im.height,1.35);im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS);o=Image.new('RGBA',(n,n));o.paste(im,((n-im.width)//2,(n-im.height)//2));return o
 for f in glob.glob('ui/i_*.png'):
     n=os.path.basename(f)[2:-4];im=Image.open(f).convert('RGBA')
-    im=tone(im,1.15,1.06,1.22) if n in('coin','cup','gear','tip') else im
-    fit(im,96 if n in('heart','heart0') else 208).save(f'{O}/{n}.webp',quality=86,method=6)
+    im=tone(im,1.15,1.06,1.22) if n in('coin','cup','gear','tip','star') else im
+    fit(im,96 if n in('heart','heart0','star','star0') else 208).save(f'{O}/{n}.webp',quality=86,method=6)
 IT={'oil':'oil_f','pan':'pan','stoiva':'stoiva','piperi':'piperi_f','frape':'frape_f','astakos':'astakos','souvla':'souvla','sampania':'sampania_f','tourta':'tourta','pita':'pita','loukoumades':'loukoumades','ouzo':'ouzo_f','bottle':'bottle_f','octo':'octo','melon':'melon','chair':'chair','souvlaki':'souvlaki','tzatziki':'tzatziki','salata':'salata','psomi':'psomi','keftedes':'keftedes','pastitsio':'pastitsio','baklavas':'baklavas','flip':'tabf','bill':'bill'}
 for n,s in IT.items():fit(Image.open(f'it/{s}.png').convert('RGBA')).save(f'{O}/{n}.webp',quality=86,method=6)
 for f in glob.glob('ui/u_*.png'):

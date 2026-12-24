@@ -67,7 +67,7 @@ function anim(e,rd,gd,P,T,re){const o=e.o,m=F3.m[e.n],me=e.me,dead=me?!!o.dead:o
  /* προς τα πού κοιτάει */
  let to=s.rot,rate=me?13:8,look=0;
  if(e.rot!==undefined)to=e.rot;else if(dead);else if(me){if(o.act>s.act+.02){s.sw=0;s.kind=s.hold&&s.hold!==o.hold?1:2;s.aim=ang(o.ax,o.ay);if(!o.ax&&!o.ay)s.aim=s.rot}if(s.sw<.3&&s.aim!==undefined){to=s.aim;rate=26}else if(Math.hypot(o.mx||0,o.my||0)>.08)to=ang(o.mx,o.my);else if(mv)to=ang(dx,dy*SI)}
- else if(o.st==='dash'&&o.d)to=ang(o.d[0],o.d[1]);else if(o.blind>0&&o.wd&&!(o.hit>0))to=ang(o.wd[0],o.wd[1]);else if(P)to=ang(P.x-X,P.y-Y);
+ else if(o.st==='dash'&&o.d)to=ang(o.d[0],o.d[1]);else if(o.wd&&(o.blind>0&&!(o.hit>0)||o.st==='run'||e.n==='ti'&&(o.st==='help'||o.pt&&o.st==='go')))to=ang(o.wd[0],o.wd[1]);else if(P)to=ang(P.x-X,P.y-Y);
  if(o.st==='stun'){rate=0;look=0}
  const df=wrap(to-s.rot),tn=df*ea(rate,d);s.rot=wrap(s.rot+tn);s.hy+=((o.st==='stun'?Math.sin(T*5)*.35:cl(wrap(to-s.rot)*.9,-.9,.9))-s.hy)*ea(18,d);
  /* βήματα */
@@ -76,20 +76,21 @@ function anim(e,rd,gd,P,T,re){const o=e.o,m=F3.m[e.n],me=e.me,dead=me?!!o.dead:o
  if(!me&&s.st==='wind'&&o.st!=='wind'&&!dead){s.sw=0;s.kind=e.n==='br'?2:1}if(!me&&o.hit>(s.hit||0)+.05&&s.sw>.3){s.sw=0;s.kind=2}
  s.act=o.act||0;s.st=o.st;s.hold=o.hold;s.hit=o.hit||0;s.sw+=me?rd:gd;const sw=s.sw,wind=!me&&o.st==='wind',boxer=e.n==='br';
  const c=Math.cos(s.ph*TAU),A=s.amp;let H=[m.hx+.11,-.06-c*.32*A,.74+.1*A],O=[m.hx+.11,-.06+c*.32*A,.74+.1*A],r=13,lean=.1*A,tw=-c*.16*A,roll=0,it=null,iv=0,pH=[.34,.95,-.1],pO=pH;
- if(e.dance){H=[.22,-.5,1.3];O=[.3,-.52,1.12]}else if(e.prop&&!wind&&!o.arm){it=e.prop;H=it==='stick'?[.5,-.34,.98]:it==='mic'?[.1,-.46,1.42]:it==='fan'?[.34,-.46,1.32]:[.5,-.36,1.0]}else if(boxer||e.n==='ku'&&o.st!=='wind'){H=[.3,-.44+c*.06*A,1.2];O=[.3,-.4-c*.06*A,1.16]}
+ if(e.dance){H=[.22,-.5,1.3];O=[.3,-.52,1.12]}else if(e.prop&&!wind&&!o.arm){it=e.prop;if(it==='camera'){H=[.1,-.47,1.16];O=[.12,-.47,1.12]}else if(it==='case')H=[m.hx+.13,-.05-c*.18*A,.8];else if(it==='money'){H=[.16,-.42,1.12];O=[.2,-.42,1.02]}else H=it==='stick'?[.5,-.34,.98]:it==='mic'?[.1,-.46,1.42]:it==='fan'?[.34,-.46,1.32]:[.5,-.36,1.0]}else if(boxer||e.n==='ku'&&o.st!=='wind'){H=[.3,-.44+c*.06*A,1.2];O=[.3,-.4-c*.06*A,1.16]}
  if(me){const h=o.hold||(o.calm?'basil':o.hero==='bouzouki'&&!o.nop?'bouzouki':null);if(h&&!(o.sw>0)){it=h;iv=o.pv;if(h==='chair'){H=[.3,-.1,1.95];O=[.3,-.1,1.95]}else if(h==='bill')H=[.66,-.34,1.28];else H=[.4,-.46,1.12-c*.02*A]}}
  else if(o.arm&&!wind){it=o.arm;iv=o.av;H=[.42,-.4,1.12]}
  if(e.tray)H=[.26,-.5,1.12];
- if(wind){r=15;if(boxer){H=[.52,.34,1.28];O=[.2,-.5,1.3];tw=.75;lean=-.12;pH=[.6,.6,.4]}else if(o.mv==='dash'){H=[.5,.4,.95];O=[.5,.4,.95];lean=.5}else{it=o.arm||e.prop||'plate';iv=o.av;if(o.mv==='spin'){H=[.86,-.05,1.45];O=[.5,-.3,1.2];tw=.8;lean=.1}else if(it==='anchor'||it==='mic'){H=[.62,-.1,1.7];O=[.3,-.5,1.3];tw=.5;lean=-.15}else if(it==='chair'){H=[.3,.12,1.95];O=[.3,.12,1.95];lean=-.22}else{H=[.5,.2,1.86];O=[.2,-.56,1.3];tw=.6;lean=-.14;pH=[.9,.5,.1]}}}
+ if(wind&&e.prop==='camera'){r=15;it='camera';H=[.1,-.46,1.6];O=[.13,-.46,1.56];lean=.1;pH=[.8,.3,-.5];pO=pH}else if(wind){r=15;if(boxer){H=[.52,.34,1.28];O=[.2,-.5,1.3];tw=.75;lean=-.12;pH=[.6,.6,.4]}else if(o.mv==='dash'){H=[.5,.4,.95];O=[.5,.4,.95];lean=.5}else{it=o.arm||e.prop||'plate';iv=o.av;if(o.mv==='spin'){H=[.86,-.05,1.45];O=[.5,-.3,1.2];tw=.8;lean=.1}else if(it==='anchor'||it==='mic'){H=[.62,-.1,1.7];O=[.3,-.5,1.3];tw=.5;lean=-.15}else if(it==='chair'){H=[.3,.12,1.95];O=[.3,.12,1.95];lean=-.22}else{H=[.5,.2,1.86];O=[.2,-.56,1.3];tw=.6;lean=-.14;pH=[.9,.5,.1]}}}
  if(o.st==='dash'){H=[.24,-.6,1.32];O=[.24,-.6,1.32];lean=.5;r=20}
  if(o.st==='sing'){H=[.06,-.44,1.46];O=[.62,-.2,1.85+Math.sin(T*6)*.12];lean=-.12;roll=Math.sin(T*4)*.12}if(o.sp>0){s.rot=T*17;H=[.7,-.35,1.3];O=[.7,-.1,1.3]}
  if(sw<.34&&!dead){const q=sw<.13?1:1-(sw-.13)/.21;r=sw<.13?38:12;if(s.kind===1){H=[.06,-.62,1.12];O=[.5,.2,.95];tw=-.75*q;lean=.3*q}else{H=[.02,-.66,1.36];O=[.32,-.2,1.2];tw=-.7*q;lean=.24*q}pH=[.7,-.1,-.6]}
+ if(o.st==='help'){lean=.85;H=[.2,-.62+Math.sin(T*9)*.05,.62];O=[.24,-.6-Math.sin(T*9)*.05,.6];r=9}
  if(o.st==='stun'){H=[.52,-.12+Math.sin(T*6)*.1,.84];O=[.52,-.12-Math.sin(T*6)*.1,.84];lean=.16+Math.sin(T*5)*.1;roll=Math.cos(T*5)*.14;r=8}
  if(o.drunk){roll=Math.sin(T*3)*.2;lean=.1+Math.cos(T*2.3)*.12}
  if(e.talk){H=[.3+Math.sin(T*7)*.08,-.5,1.35+Math.sin(T*9)*.12];lean=.12;r=10}
  if(dead){H=[.86,.1,1.5];O=[.8,-.05,1.1];r=9;lean=0;tw=0}
  const q=ea(r,d),q2=ea(12,d);for(let i=0;i<3;i++){s.H[i]+=(H[i]-s.H[i])*q;s.O[i]+=(O[i]-s.O[i])*q}s.lean+=(lean-s.lean)*q2;s.roll+=(roll-s.roll)*q2;s.tw+=(tw-s.tw)*ea(sw<.13?34:12,d);
- if(dead)s.k=Math.min(1,s.k+(me?Math.max(gd,rd*.35):Math.max(gd,rd*.05))/.42);else s.k=0;
+ if(dead)s.k=Math.min(1,s.k+(me?Math.max(gd,rd*.35):Math.max(gd,rd*.05))/.42);else s.k=me||re?0:Math.max(0,s.k-Math.max(gd,rd*.05)/.45);
  s.bl-=rd;if(s.bl<-.13)s.bl=1.5+Math.random()*3.5;
  /* στήσιμο */
  const k=s.k,fall=k<.75?(k/.75)**2:1+Math.sin((k-.75)/.25*Math.PI)*.045,z=m.z,breath=Math.sin(performance.now()/520+e.n.length)*.006;
@@ -102,8 +103,8 @@ function anim(e,rd,gd,P,T,re){const o=e.o,m=F3.m[e.n],me=e.me,dead=me?!!o.dead:o
  const lx=Math.cos(s.rot)*s.mx+Math.sin(s.rot)*s.my,ly=-Math.sin(s.rot)*s.mx+Math.cos(s.rot)*s.my,ln=Math.hypot(lx,ly)||1;
  for(const sd of[1,-1]){const f=(s.ph+(sd>0?0:.5))%1,st=f<.5?1-4*f:-Math.cos((f-.5)*TAU),lf=f<.5?0:Math.sin((f-.5)*TAU);const h=[sd*m.lx,0,.8];let tx=sd*m.lx*1.1+lx/ln*st*stride*A,ty=-ly/ln*st*stride*A+.02,tz=.105+lf*.17*A-bob;const lie=Math.min(1,k*2);tx+=(sd*.24-tx)*lie;ty+=((sd>0?-.22:-.05)-ty)*lie*Math.sin(Math.min(1,k)*Math.PI*.8+.3);tz+=(.13-tz)*lie;
   const[kn,an]=ik(h,[tx,ty,tz],.36,.34,[sd*.12,-1,0]);const ff=[0,-1,.0001];put(N+'.leg',M(hips,bone(h,kn,ff)),M(hips,bone(kn,an,ff),tr(0,0,.36)));put(N+'.foot',M(hips,tr(...an),rz(sd*.14),rx((f>.5?.5*Math.sin((f-.5)*TAU*1)*A:0)-.5*lie),sd<0?sc(-1,1,1):I))}
- for(const w of e.wear)put('hat.'+w,w==='kaskol'?hips:head,w==='kaskol'?chest:head);
- if(e.tray)put('x.tray',M(chest,tr(.24,-.74,1.16),rz(-.15),rx(1.45)));if(o.blind>0&&!o.drunk&&!k)put('x.octo',M(head,tr(0,0,.12),sc(.84)));if(o.slow>0&&!k)put('x.yog',head);
+ for(const w of e.wear)put('hat.'+w,w==='kaskol'||w==='bow'?hips:head,w==='kaskol'||w==='bow'?chest:head);
+ if(e.tray)put('x.tray',M(chest,tr(.24,-.74,1.16),rz(-.15),rx(1.45)));if(o.blind>0&&!o.drunk&&!o.fz&&!k)put('x.octo',M(head,tr(0,0,.12),sc(.84)));if(o.slow>0&&!k)put('x.yog',head);
  const pj=p=>[p[0],-(p[1]*SI+p[2]*CO)];e.g=g;e.head=pj(ap(head,[0,0,0]));e.hand=pj(hand);e.back=hand[1]>ap(chest,[0,0,1.2])[1]+.04;e.it=k?null:it;e.iv=iv;e.k=k;e.gz=z*2.2;e.lie=[Math.sin(s.rot)*fall,Math.cos(s.rot)*fall*SI];e.wind=wind;e.rotz=s.rot}
 /* όλοι μαζί, μία φορά ανά καρέ. px: εικονοστοιχεία ανά μονάδα */
 function prep(L,px,T,P,fix){if(!ok)return false;tick++;const now=performance.now(),rd=fix||cl((now-last)/1000,0,.05);last=now;let gd=T-lastT;lastT=T;if(gd>.25)gd=.05;const re=gd<0;if(re)gd=0;

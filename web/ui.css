@@ -167,3 +167,13 @@ input[type=range]::-webkit-slider-thumb{width:34px;height:34px;margin-top:-10px;
 .tile b{font-size:17px}
 @media (max-width:360px){.row{grid-template-columns:76px 1fr}.row>.buy,.row>.have{grid-column:2;justify-self:start;margin-top:4px}.pic,.cup{width:76px;height:76px}#hud{padding:8px;gap:5px;font-size:17px}#hud span{padding:0 8px}#hud .im{width:20px;height:20px}#pz{width:44px}.tile b{font-size:15px}.tile .pic{width:72px;height:72px}}
 .aw small{color:#6a4a38}
+
+/* αστέρια */
+.stars{display:flex;justify-content:center;gap:16px;margin:6px 0 12px}.stars span{display:flex;flex-direction:column;align-items:center;gap:1px;width:88px;color:#fff;font-weight:800;font-size:17px;text-shadow:0 2px 3px #1a0a05,0 0 6px #1a0a05}.stars small{font-size:17px}.stars span:not(.on){color:#e9dcc8}.stars .new img{animation:st .5s cubic-bezier(.3,1.7,.5,1) both}.stars .new:nth-child(2) img{animation-delay:.15s}.stars .new:nth-child(3) img{animation-delay:.3s}@keyframes st{from{transform:scale(0) rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.stars .new img{animation:none}}
+.srow{display:grid;gap:9px}.srow.two{grid-template-columns:1fr 1.35fr}.b.sb{min-height:50px;padding:5px 10px;font-size:20px;display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.05}.sb small{font-size:15px;opacity:.85}.sb small{display:block}.sb.hd[aria-checked=true]{border-image-source:url(ui/u_green.webp);color:#fff}
+.sbx{margin-bottom:12px;padding:12px 18px}.sbx h4{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:22px;font-weight:900}.sbx h4 i{margin-left:auto;font-style:normal;font-size:18px;display:flex;align-items:center;gap:4px}.sr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;font-size:17px}.sr b{display:flex;gap:2px;flex:none}.sbx p{margin:8px 0 0;font-size:16px;line-height:1.2;color:#5c4a40}
+.pst{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;font-size:16px}.pst .im{margin-left:6px}
+.etop{display:flex;flex-direction:column;align-items:center}.etop .stars{margin:2px 0 0}
+#ov.mid{justify-content:safe center;overflow-y:auto}
+@media (max-height:640px){.stars{gap:8px;margin:2px 0 8px}.stars .im{width:30px;height:30px}.stars small{font-size:15px}.stars span{width:78px}}

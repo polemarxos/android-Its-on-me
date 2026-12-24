@@ -38,19 +38,20 @@ function rTide(g,y,T){const f=(x,o)=>y+o+Math.sin(x*2.1+T*3)*.12+Math.sin(x*4.3-
  const r=seed(7);g.fillStyle='#fff';for(let i=0;i<120;i++){const x=r()*9.4-.2,o=-r()*r()*.9;g.globalAlpha=.75-Math.abs(o)*.6;g.beginPath();g.ellipse(x,f(x,o),.03+r()*.06,.02+r()*.035,0,0,7);g.fill()}g.globalAlpha=1}
 /* το ζευγάρι που χορεύει στον γάμο */
 const DNC=[{act:0,ax:0,ay:0,hero:'bouzouki',nop:1},{act:0,ax:0,ay:0,hero:'bride',nop:1}],RKU={taverna:'ku',beach:'cap',village:'pres',wedding:'pet',bouzoukia:'star'},RPR={beach:'anchor',village:'stick',wedding:'fan',bouzoukia:'mic'};
-const RC2={'#d63a2c':'#b3261e','#3f9a5f':'#2f7d4f','#e0a51c':'#c98a10'},ROWN={cook:'chef',bride:'veil',papas:'kalim'};
-const RHAT=new Set(['captain','sombrero','crown','santa','wreath','summer']);
+const RC2={'#2f2d38':'#24222b','#7a3f8f':'#6a3a86','#d63a2c':'#b3261e','#3f9a5f':'#2f7d4f','#e0a51c':'#c98a10'},ROWN={cook:'chef',bride:'veil',papas:'kalim'};
+const RHAT=new Set(['flat','top','laurel','captain','sombrero','crown','santa','wreath','summer']);
 /* άνθρωποι: τρισδιάστατοι και ζωντανοί (folk.js) */
 const RE=new Map();let RLN=0;
-const rEnt=(o,me,x)=>{const n=me?(FK.has(o.hero)?o.hero:'me'):o.k==='ku'?RKU[RW]||'ku':o.k==='br'||o.k==='wa'?o.k:'p'+Math.max(0,PEOPLE.indexOf(o.p));
+const SPK={fo:'camera',lo:'case',ti:0};
+const rEnt=(o,me,x)=>{const n=me?(FK.has(o.hero)?o.hero:'me'):o.k==='ku'?RKU[RW]||'ku':o.k==='br'||o.k==='wa'||SPK[o.k]!==undefined?o.k:'p'+Math.max(0,PEOPLE.indexOf(o.p));
  const wear=me?[...(o.wear||[])]:[];if(me&&ROWN[o.hero]&&!wear.some(q=>RHAT.has(q)))wear.push(ROWN[o.hero]);
- return{id:me?'me':'e'+(o.id||PEOPLE.indexOf(o.p)+'_'+o.side),o,me,n,wear,x:o.x,y:o.y,c2:me&&n==='me'?RC2[o.cl]:0,tray:!!(o.tray||me&&o.disk>0),prop:o.k==='ku'?RPR[RW]:0,...x}};
+ return{id:me?'me':'e'+(o.id||PEOPLE.indexOf(o.p)+'_'+o.side),o,me,n,wear,x:o.x,y:o.y,c2:me&&n==='me'?RC2[o.cl]:0,tray:!!(o.tray||me&&o.disk>0),prop:o.k==='ku'?RPR[RW]:o.k==='lo'&&o.loot?'money':SPK[o.k]||0,...x}};
 /* ένα ζωγράφισμα για όλους, πριν μπουν στη σκηνή */
-function rPrep(v,px,fix){RLN=v.px&&v.px.line||0;RE.clear();const L=[];const fly=RW==='beach'&&v.fl.some(f=>f.k==='anchor');for(const e of v.en)if(!(e.st==='in'&&e.t>.5))L.push(rEnt(e,0,fly?{prop:0}:0));L.push(rEnt(v.pl,1));if(RW==='wedding'&&v.px){const[x,y]=v.px.c,a=v.T*1.7;DNC.forEach((o,i)=>{const s=i?-1:1,X=Math.cos(a)*s*.44,Y=Math.sin(a)*s*.36;o.x=x+X;o.y=y+Y;L.push(rEnt(o,1,{id:'d'+i,dance:1,rot:Math.atan2(-X,-Y/.766)}))})}for(const e of L)RE.set(e.o,e);FK.prep(L,px,v.T,v.pl,fix)}
+function rPrep(v,px,fix){RLN=v.px&&v.px.line||0;RE.clear();const L=[];const fly=RW==='beach'&&v.fl.some(f=>f.k==='anchor');for(const e of v.en)if(!(e.st==='in'&&e.t>.5)&&e.st!=='out')L.push(rEnt(e,0,fly?{prop:0}:0));L.push(rEnt(v.pl,1));if(RW==='wedding'&&v.px){const[x,y]=v.px.c,a=v.T*1.7;DNC.forEach((o,i)=>{const s=i?-1:1,X=Math.cos(a)*s*.44,Y=Math.sin(a)*s*.36;o.x=x+X;o.y=y+Y;L.push(rEnt(o,1,{id:'d'+i,dance:1,rot:Math.atan2(-X,-Y/.766)}))})}for(const e of L)RE.set(e.o,e);FK.prep(L,px,v.T,v.pl,fix)}
 function rGuy(g,o,me,T){const e=RE.get(o);if(!e||!e.r)return;const big=o.k==='ku'?1.3:1,k=e.k;
  g.save();g.translate(o.x,o.y);const[lx,ly]=e.lie;
  rShade(g,.08-lx*.1,-ly*.1,(.6+.62*Math.abs(lx))*big,(.27+.3*Math.min(1,k)+.35*Math.abs(ly))*big);
- const hand=()=>{if(!e.it)return;g.save();g.translate(e.hand[0],e.hand[1]);const it=e.it;if(it==='chair'){g.translate(-.3*big*Math.cos(e.rotz),-.52);g.rotate(.25)}else if(e.wind)g.rotate(Math.sin(T*30)*.1);if(it==='bouzouki'&&!o.hold)g.scale(.85,.85);if(it==='bill')g.translate(.05,-.12);const of={anchor:[-.14,.3,0],stick:[-.1,.3,0],mic:[-.2,-.22,-.5],fan:[.1,-.68,.12]}[it];if(of){g.translate(of[0],of[1]);g.rotate(of[2])}rItem(g,it,e.iv);g.restore()};
+ const hand=()=>{if(!e.it)return;g.save();g.translate(e.hand[0],e.hand[1]);const it=e.it;if(it==='chair'){g.translate(-.3*big*Math.cos(e.rotz),-.52);g.rotate(.25)}else if(e.wind&&it!=='camera')g.rotate(Math.sin(T*30)*.1);if(it==='bouzouki'&&!o.hold)g.scale(.85,.85);if(it==='bill')g.translate(.05,-.12);const of={anchor:[-.14,.3,0],stick:[-.1,.3,0],mic:[-.2,-.22,-.5],fan:[.1,-.68,.12],case:[0,.24,0,.78],money:[-.04,.12,0],camera:[-.12,-.02,0]}[it];if(of){g.translate(of[0],of[1]);g.rotate(of[2]);if(of[3])g.scale(of[3],of[3])}rItem(g,it,e.iv);g.restore()};
  if(e.back)hand();FK.blit(g,e);if(!e.back)hand();if(RW==='beach'&&RLN>2.3&&o.y<RLN-.1&&k<.3)rWet(g,0,0,T);
  if(k<.05){const[hx,hy]=e.head;
   if(o.drunk){for(let i=0;i<2;i++){const a=(T*.7+i*.5)%1;g.fillStyle='rgba(214,240,250,.55)';g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=.018;g.beginPath();g.arc(hx+.3+Math.sin(a*9)*.08,hy-.3-a*.5,.05+a*.03,0,7);g.fill();g.stroke()}}

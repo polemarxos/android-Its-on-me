@@ -2,7 +2,7 @@
 import sys;sys.path.insert(0,'/home/claude/real')
 import props,numpy as np
 from props import *
-from icons3d import txt
+from icons3d import txt,FB
 WY=-1.6/SI;G=lambda x,y,z=0:(x-4.5,-y/SI,z)
 def nodes(m):return m.node_tree,m.node_tree.nodes['Principled BSDF']
 def mesh(v,f,m,name='n',mi=None):
@@ -80,6 +80,15 @@ def fan_():
     for i in range(n):f.append((0,i+1,i+2))
     o=mesh(v,f,P_);q=o.modifiers.new('s','SOLIDIFY');q.thickness=.008;return [o]+[tube([(0,-.03,-.34),(math.cos(a)*.62,-.035,-.3+math.sin(a)*.62)],.009,mat('gld','#e0b04a',.3,Metallic=.7),6,2) for a in[math.radians(28+31*i) for i in range(5)]]
 def mic():return [tube([(0,0,-.42),(0,0,.1)],[.045,.06],mat('mb','#16161a',.35,Coat_Weight=.4)),ball(0,0,.2,.105,.105,.12,mat('mg','#a9adb6',.3,(70,70,70,1.0),0,Metallic=1)),torus(.085,.016,(0,0,.12),(0,0,0),mat('gld','#e0b04a',.3,Metallic=.7))]
+def camera():
+    K=mat('cmk','#1b1a1f',.45,(60,60,60,.4));Z=mat('cmz','#b9bcc4',.25,Metallic=1);G_=mat('cmg','#16324a',.04,Coat_Weight=1);c=lambda r1,r2,y0,y1,m:tube([(0,y0,0),(0,y1,0)],[r1,r2],m,48)
+    return [box(0,0,0,.62,.2,.34,K,.035),box(0,0,.17,.6,.19,.07,Z,.02),box(0,0,.25,.22,.17,.12,Z,.02),c(.165,.165,-.08,-.24,K),c(.175,.175,-.2,-.25,Z),ball(0,-.25,0,.13,.05,.13,G_),box(-.27,-.02,.36,.05,.05,.22,K,.01),lathe([(0,0),(.1,0),(.19,-.1),(.2,-.11),(.1,.02),(0,.02)],Z,40),ball(0,0,0,.001,.001,.001,Z),tube([(.2,0,.2),(.2,0,.24)],.045,mat('cmr','#c0322a',.3))]
+def camera_():
+    L=camera();f=L[7];f.rotation_euler=(math.radians(-90),0,0);f.location=(-.27,-.09,.52);L.append(ball(-.27,-.12,.52,.05,.05,.05,glow('blb','#fff3cf',2.5)));return L
+def case():
+    B_=mat('csb','#6b3a1c',.42,(8,8,8,.4),Coat_Weight=.2);Z=mat('csz','#d9a53a',.25,Metallic=1);return [box(0,0,-.05,.78,.2,.52,B_,.045),box(0,-.0,.05,.8,.215,.03,mat('csd','#3f200e',.5),.01),torus(.11,.024,(0,0,.24),(math.pi/2,0,0),mat('csd','#3f200e',.5),(1,1,1))]+[box(s*.22,-.105,.05,.08,.03,.09,Z,.012) for s in(-1,1)]
+def money():
+    C_=cloth('mny','#b98f56');return [fuse([ball(0,0,-.1,.3,.26,.27),ball(0,0,.12,.17,.15,.18),ball(0,0,.3,.17,.14,.06)],C_,.018,4,.03,.09),torus(.115,.026,(0,0,.21),(0,0,0),mat('rope','#6b4a26',.8))]+[txt('€',.36,.02,mat('mne','#2f6f3a',.5),(0,-.27,-.1),font=FB)]
 # ---------- γιορτές
 def grill():
     K=mat('gk','#26242a',.5,(20,20,20,.3));C_=glow('coal','#ff5a1a',5);random.seed(3);L=[box(0,0,.75,1.75,.7,.36,K,.03)]+[tube([(sx*.72,sy*.26,0),(sx*.72,sy*.26,.6)],.04,K) for sx in(-1,1) for sy in(-1,1)]+[ball(random.uniform(-.75,.75),random.uniform(-.25,.25),.9,.075,.065,.05,C_ if random.random()<.55 else mat('ash','#3a3432',.9),None,8) for _ in range(70)]
@@ -102,6 +111,7 @@ for p_ in CL:
 S.update(pil_beach=(umbrella,3.0,3.6,1.5,2.9,{}),pil_village=(tree_v,4.4,5.4,2.2,4.3,{}),pil_wedding=(col_w,1.5,3.1,.75,2.55,{}),pil_bouzoukia=(speaker,1.5,2.9,.75,2.35,{}),
  hen_w0=(lambda:hen_('#f2ede2',0),1.4,1.2,.7,.85,{}),hen_w1=(lambda:hen_('#f2ede2',1),1.4,1.2,.7,.85,{}),hen_b0=(lambda:hen_('#9a5226',0),1.4,1.2,.7,.85,{}),hen_b1=(lambda:hen_('#9a5226',1),1.4,1.2,.7,.85,{}),
  anchor=(anchor,1.5,1.5,.75,.75,dict(rot=(math.radians(-50),0,.2),s=.95)),stick=(stick,1.6,1.8,.8,.95,dict(rot=(math.radians(-30),.12,0),s=1)),fan=(fan_,1.6,1.5,.8,.8,dict(rot=(math.radians(-45),0,.15),s=1)),mic=(mic,1.2,1.3,.6,.65,dict(rot=(math.radians(-30),.3,0),s=1)),
+ camera=(camera_,1.4,1.4,.7,.75,dict(rot=(math.radians(-18),0,0),s=1)),case=(case,1.4,1.4,.7,.7,dict(rot=(math.radians(-25),0,.12),s=1)),money=(money,1.2,1.3,.6,.65,dict(rot=(math.radians(-20),0,0),s=1)),
  grill=(grill,2.4,1.9,1.2,1.4,{}),spit=(spit,3.0,1.9,1.5,1.4,{}),eggs=(eggs,1.5,1.4,.75,1.0,{}),egg=(egg1,.5,.5,.25,.3,{}))
 if __name__=='__main__':
     ON=sys.argv[1:]

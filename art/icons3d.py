@@ -97,6 +97,14 @@ IC=dict(coin=(lambda:[coin()],R1,1.28),cup=(cup,R0,1.12),lock=(lock,R1,1.15),hea
  move=(lambda:[lathe([(0,-.03),(.5,-.03),(.54,0),(.52,.04),(.46,.03),(0,.0)],WD2,72),torus(.4,.012,(0,0,.035),(0,0,0),GOLD())]+[at([box(0,0,0,.1,.1,.02,GOLD(),.004,(0,0,.785))],(math.cos(a)*.4,math.sin(a)*.4,.045)) for a in(0,1.571,3.142,4.712)]+[at(palm(0,1),(.12,-.16,.36),(math.radians(145),.25,0),.85)],(0,0,0),1.0),
  throw=(lambda:[face(kef,1.25,(.16,-.05,.1),(-.3,.0,.5))]+[tube([(-.62,0,z-.12),(-.62+l,0,z)],.02,STK()) for z,l in((.22,.24),(.02,.26),(-.2,.3))],R0,1.1),catch=(lambda:[at(palm(1),(0,.05,-.2),(0,0,0),1.1),face(kef,.98,(0,-.14,.2))],R0,1.02),
  finger=(lambda:at(palm(0,1),(0,0,-.1),(0,0,0),1.15),R0,1.0),grab=(grab,(0,0,0),.72))
+def star5(m):
+    bm=bmesh.new();f=[];b=[];t=.13
+    for i in range(10):
+        a=math.pi/2+i*math.pi/5;q=.6 if i%2==0 else .29;f.append(bm.verts.new((math.cos(a)*q,0,math.sin(a)*q)))
+    c=bm.verts.new((0,-.2,0));d=bm.verts.new((0,.2,0))
+    for i in range(10):j=(i+1)%10;bm.faces.new((c,f[j],f[i]));bm.faces.new((d,f[i],f[j]))
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces);me=bpy.data.meshes.new('s5');bm.to_mesh(me);bm.free();o=add(me,'s5',m,False);q=o.modifiers.new('b','BEVEL');q.width=.045;q.segments=4;q.limit_method='ANGLE';q.angle_limit=.3;return [o]
+IC.update(star=(lambda:star5(GOLD()),R0,1.25),star0=(lambda:star5(mat('hg','#4a3a34',.6)),R0,1.25))
 if __name__=='__main__':
     ON=sys.argv[1:]
     for k,(f,r,s) in IC.items():

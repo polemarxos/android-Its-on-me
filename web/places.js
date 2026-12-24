@@ -81,6 +81,10 @@ function hatOn(g,k,I){const{R,E,P,B}=kit(g,I),y=-1.24;g.strokeStyle=I;g.lineWidt
  if(k==='wreath'){for(let i=0;i<9;i++){const a=Math.PI*(1.02+i*.12);g.save();g.translate(Math.cos(a)*.32,y-.1+Math.sin(a)*.3);g.rotate(a+1.9);E(0,0,.05,.11,'#5fa75c');g.restore()}for(const a of[1.25,1.5,1.75])E(Math.cos(Math.PI*a)*.33,y-.1+Math.sin(Math.PI*a)*.31,.055,.055,'#fff')}
  if(k==='crown'){P([[-.3,y-.2],[-.34,y-.56],[-.15,y-.38],[0,y-.62],[.15,y-.38],[.34,y-.56],[.3,y-.2]],'#ffc93c');for(const x of[-.16,0,.16])E(x,y-.28,.04,.04,'#d63a2c',0)}
  if(k==='mask'){g.beginPath();g.moveTo(-.2,y-.1);g.quadraticCurveTo(.08,y-.2,.36,y-.1);g.quadraticCurveTo(.36,y+.12,.2,y+.1);g.quadraticCurveTo(.09,y+.02,-.02,y+.1);g.quadraticCurveTo(-.2,y+.12,-.2,y-.1);g.fillStyle='#7a3fae';g.fill();g.stroke();for(const x of[-.03,.19]){E(x,y,.06,.045,'#fff',0);E(x+.01,y,.03,.035,I,0)}P([[-.16,y-.12],[-.34,y-.42],[-.06,y-.18]],'#ffc93c');P([[-.04,y-.16],[-.05,y-.5],[.1,y-.18]],'#e9587f')}
+ if(k==='flat'){E(0,y-.24,.38,.17,'#5b5348');B(-.05,y-.2,.5,.08,.04,'#463f36')}
+ if(k==='top'){P([[-.27,y-.2],[-.3,y-.82],[.3,y-.82],[.27,y-.2]],'#1c1a22');B(-.46,y-.24,.92,.1,.04,'#1c1a22');R(-.27,y-.36,.54,.1,'#a8221c')}
+ if(k==='laurel'){for(let i=0;i<9;i++){const a=Math.PI*(1.02+i*.12);g.save();g.translate(Math.cos(a)*.32,y-.1+Math.sin(a)*.3);g.rotate(a+1.9);E(0,0,.05,.12,'#ffc93c');g.restore()}}
+ if(k==='bow'){P([[0,-.95],[-.17,-1.04],[-.17,-.86]],'#d63a2c');P([[0,-.95],[.17,-1.04],[.17,-.86]],'#d63a2c');E(0,-.95,.045,.05,'#a8221c')}
  if(k==='kaskol'){B(-.3,-.99,.6,.15,.07,'#1b62b5');B(-.24,-.9,.16,.4,.05,'#1b62b5');R(-.23,-.66,.14,.05,'#fff');R(-.23,-.57,.14,.05,'#fff')}
  if(k==='shades'){g.fillStyle='#17131c';for(const x of[-.04,.19]){g.beginPath();g.roundRect(x-.1,y-.07,.2,.14,.05);g.fill();g.stroke()}g.beginPath();g.moveTo(-.12,y-.02);g.lineTo(-.29,y-.05);g.stroke();g.strokeStyle='#8fd6f3';g.lineWidth=.035;for(const x of[-.04,.19]){g.beginPath();g.moveTo(x-.04,y+.03);g.lineTo(x+.03,y-.035);g.stroke()}}}
 function prop(g,k,I){const{R,E,P,B}=kit(g,I);g.strokeStyle=I;g.lineWidth=.05;g.lineJoin='round';
