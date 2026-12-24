@@ -1,13 +1,13 @@
 import sys;sys.path.insert(0,'/home/claude/real')
 from folk import *
-X=sys.argv[1]=='xmas';PXR=int(sys.argv[2]);SM=int(sys.argv[3]);OUT=sys.argv[4]
+FE=sys.argv[1];X=FE=='xmas';PXR=int(sys.argv[2]);SM=int(sys.argv[3]);OUT=sys.argv[4]
 SRC=open('/home/claude/real/scene.py').read()
 def part(a,b):
     i=SRC.index(a);return SRC[i:SRC.index(b,i)]
 G=lambda x,y,z=0:(x-4.5,-y/SI,z)
 def link(nt,a,b):nt.links.new(a,b)
 exec(part('def tiles():','WY=-1.6').replace('=.28;rr','=.5;rr').replace('=.62;link(nt,n','=.8;link(nt,n'));s=part('WY=-1.6','# τραπέζι').replace("o=box(0,-10,-.05,14,24,.1,tiles(),0)","o=box(0,-13,-.05,14,34,.1,tiles(),0)").replace('box(0,WY+.25,3,14,.5,7,PL,0)','box(0,WY+.25,6,14,.5,14,PL,0)')
-if X:s=s.replace('#0f5f96','#101c3c').replace('#ffd9a0','#2b3f70').replace('#3f9cc4','#1a2c58').replace('#ffc27a','#31497e')
+if X or FE=='aug15':s=s.replace('#0f5f96','#101c3c').replace('#ffd9a0','#2b3f70').replace('#3f9cc4','#1a2c58').replace('#ffc27a','#31497e')
 s=s.replace('range(14)','range(16)').replace("Emission Strength'].default_value=9","Emission Strength'].default_value=12");exec(s)
 # ψηλά: ράφι με μπουκάλια, δοκάρια
 box(0,WY-.18,4.55,8.4,.34,.07,WD2,.012)
@@ -50,9 +50,39 @@ if X:
     me=bpy.data.meshes.new('g');bm.to_mesh(me);bm.free();add(me,'g',FG,False);RB=mat('rib','#b8201a',.4)
     for s_ in(-1,1):ball(s_*.12,WY-.34,1.66,.12,.04,.075,RB,(0,s_*.35,0))
     for i in range(7):a=.3+i*.9;ball(math.cos(a)*.36,WY-.31,2+math.sin(a)*.36,.045,.045,.045,mat('o0','#c8261c',.1))
+CO6=['#c22a1d','#e0a92c','#1f5a9c','#2f8a4a','#d9487a','#7038a0']
+if FE=='tsikno':
+    random.seed(4)
+    for i in range(13):
+        x=-4.9+i*.82;L_=random.uniform(1.3,2.6);tube([(x+.13*math.sin(k*1.25+i)*(1 if k else 0),WY-.42-.07*math.cos(k*1.25),6.1-L_*k/13*1.6) for k in range(14)],.035,mat('st%d'%(i%6),CO6[i%6],.6),6,5)
+    for i in range(420):o=box(0,0,0,.13,.075,.006,mat('st%d'%(i%6),CO6[i%6],.6),0);o.location=(random.uniform(-4.5,4.5),-random.uniform(1.9,16)/SI,.012);o.rotation_euler=(random.uniform(-.12,.12),random.uniform(-.12,.12),random.uniform(0,6))
+    for k,(yy,zz) in enumerate(((WY-.5,4.35),(WY-.3,1.75))):
+        for i in range(30):
+            x=-5.1+i*.35;z=zz-.3*abs(math.sin((x+4.5)*math.pi/2.25));
+            if k and abs(x)<.95:continue
+            bm=bmesh.new();v=[bm.verts.new(q) for q in((-.15,0,0),(.15,0,0),(0,-.02,-.34))];bm.faces.new(v);me=bpy.data.meshes.new('f');bm.to_mesh(me);bm.free();o=add(me,'f',mat('st%d'%(i%6),CO6[i%6],.6),False);o.location=(x,yy,z)
+if FE=='aug15':
+    for k,(yy,zz) in enumerate(((WY-.55,4.4),(WY-.3,1.75))):
+        for i in range(30):
+            x=-5.1+i*.35;z=zz-.3*abs(math.sin((x+4.5)*math.pi/2.25))
+            if k and abs(x)<.95:continue
+            bm=bmesh.new();v=[bm.verts.new(q) for q in((-.16,0,0),(.16,0,0),(0,-.02,-.36))];bm.faces.new(v);me=bpy.data.meshes.new('f');bm.to_mesh(me);bm.free();o=add(me,'f',cloth('bf%d'%(i%2),('#1f5a9c','#f4f1ea')[i%2]),False);o.location=(x,yy,z)
+    random.seed(6)
+    for i in range(6):x=-4.2+i*1.68;m_=mat('ln%d'%(i%2),('#ffd08a','#ffb36a')[i%2],.5);q=m_.node_tree.nodes['Principled BSDF'];q.inputs['Emission Color'].default_value=(*lin(('#ffc877','#ff9d4a')[i%2]),1);q.inputs['Emission Strength'].default_value=2.2;lathe([(.05,-.26),(.2,-.2),(.27,0),(.2,.2),(.05,.26)],m_,40,lambda a,z,r:0).location=(x,WY-1.0,3.35);tube([(x,WY-1.0,3.6),(x,WY-1.0,5.8)],.01,WR)
+    for i in range(26):
+        x=random.uniform(-4.4,4.4);y=-random.uniform(2.2,15)/SI;m_=mat('dz%d'%(i%2),('#f6f2e8','#e8b23a')[i%2],.6)
+        for j in range(6):a=j*1.047;ball(x+math.cos(a)*.07,y+math.sin(a)*.07,.025,.05,.03,.014,m_,(0,0,a),8)
+        ball(x,y,.03,.03,.03,.02,mat('dc','#c98a1c',.6),None,8)
+if FE=='easter':
+    WX=mat('wax','#fbf3dc',.4,Subsurface_Weight=.4);FL=mat('fl','#ffb040',.3);q=FL.node_tree.nodes['Principled BSDF'];q.inputs['Emission Color'].default_value=(1,.55,.15,1);q.inputs['Emission Strength'].default_value=30;RE_=mat('egg','#b8141a',.12,Coat_Weight=1);LV_=mat('dafni','#3f7a2c',.5);random.seed(2)
+    for i in range(18):
+        x=-4.75+i*.56
+        if abs(x)<.95:continue
+        h=random.uniform(.4,.62);tube([(x,WY-.16,.84),(x,WY-.16,.84+h)],.05,WX,14,2);ball(x,WY-.16,.93+h,.032,.032,.075,FL,None,12);ball(x+.27,WY-.15,.95,.085,.085,.11,RE_)
+        for j in range(5):ball(x+.27+random.uniform(-.16,.16),WY-.17,.87+random.uniform(0,.05),.1,.03,.02,LV_,(0,random.uniform(-.5,.5),random.uniform(-.6,.6)),8)
 def area(l,t,e,c,sz):
     d=bpy.data.lights.new('a','AREA');d.energy=e;d.color=c;d.size=sz;o=bpy.data.objects.new('a',d);col.objects.link(o);o.location=l;o.rotation_euler=(Vector(t)-Vector(l)).to_track_quat('-Z','Y').to_euler()
 area((-6,-4,9),(0,-10,0),1050,(1,.86,.66),3);area((7,-18,9),(0,-9,0),380,(.72,.84,1),6);area((0,-3,6.5),(0,-3.5,0),170,(1,.72,.42),3);area((-3,-19,9),(0,-19,0),420,(1,.86,.68),5)
-sun=bpy.data.lights.new('s','SUN');sun.energy=1.0 if X else 2.2;sun.angle=.03;sun.color=(1,.8,.56);o=bpy.data.objects.new('s',sun);col.objects.link(o);o.rotation_euler=(math.radians(38),math.radians(-28),0)
+sun=bpy.data.lights.new('s','SUN');sun.energy=1.0 if X or FE=='aug15' else 2.2;sun.angle=.03;sun.color=(1,.8,.56);o=bpy.data.objects.new('s',sun);col.objects.link(o);o.rotation_euler=(math.radians(38),math.radians(-28),0)
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.62,.7,.85,1);w.node_tree.nodes['Background'].inputs[1].default_value=.26
 camera(10,22.8,5,4.6,PXR,SM);sc.camera.location+=Vector((0,0,0));sc.render.film_transparent=False;sc.cycles.adaptive_threshold=.03;shot(OUT);print('ΕΤΟΙΜΟ',OUT)

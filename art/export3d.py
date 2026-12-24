@@ -92,6 +92,7 @@ if __name__=='__main__':
         wipe();p=dict(P[nm]);B=build(p);z=p.get('z',1)*1.05
         for o in sum(B['legs'],[])+sum(B['arms'],[])+B['left']:
             for k in kids(o):bpy.data.objects.remove(k)
+        random.seed(1)
         if p['t'] in('stripe','floral','leopard'):PATT['cl_top']=p['c']
         bpy.context.view_layer.update();hd=B['heads']
         for h in hd:h.rotation_euler=(0,0,0);h.location=(0,0,0)   # το κεφάλι στον δικό του χώρο

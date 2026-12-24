@@ -1,6 +1,7 @@
 import sys,json,os;sys.path.insert(0,'/home/claude/real')
 from lib import *
 PX=130;CW,CH=3.4,3.0;AX,AY=1.7,2.3   # καμβάς σε μονάδες παιχνιδιού, σημείο που πατάει
+WD_=lambda:mat('pipe','#4a2716',.35,Coat_Weight=.4)
 def dk(c,k=.62):
     h=c.lstrip('#');return '#%02x%02x%02x'%tuple(int(int(h[i:i+2],16)*k) for i in(0,2,4))
 def pattern(m,kind,c1,c2):
@@ -69,6 +70,10 @@ def build(p):
         V=mat('veil','#ffffff',.6,Alpha=.55);o=shell(lambda c:c.y>-.02 and c.z>-.3,V,1.2,disp=.0);hd.append(o);hd.append(lathe([(.36,.2),(.42,-.2),(.5,-.8),(.56,-1.3)],V,48,lambda a,z,r:.03*math.sin(a*14)*(r>.4)));hd[-1].location=(0,.12,0)
         random.seed(3);hd+=[ball(math.cos(a)*.31,-.02+math.sin(a)*.31,.24,.05,.05,.045,mat('ros%d'%(i%2),('#f3b4c4','#ffffff')[i%2],.6)) for i,a in enumerate([3.3+i*.33 for i in range(9)])]
     if hat=='band':hd.append(torus(.335,.035,(0,0,.17),(math.radians(8),0,0),cloth('bnd','#c0322a'),(1,1.05,1)))
+    if p.get('hx'):hd+=hatobjs(p['hx'])
+    if p.get('hx')=='captain':hd+=[tube([(.05,-.3,-.2),(.12,-.46,-.24),(.16,-.54,-.2)],[.02,.024,.03],WD_()),lathe([(0,0),(.05,.0),(.062,.05),(.062,.13),(.045,.13),(.04,.06),(0,.05)],WD_(),24)];hd[-1].location=(.17,-.56,-.23)
+    if p.get('fe'):
+        random.seed(2);Fh=cloth('fh','#6a2a78');hd+=[lathe([(0,.66),(.27,.65),(.36,.57),(.43,.36),(.62,.29),(.63,.3),(.45,.41),(0,.6)],Fh,48)]+[tube([(.3,-.14,.46),(.4+k*.05,-.08+k*.06,.8+k*.03),(.54+k*.1,.04+k*.08,.92-k*.06)],[.02,.075,.012],mat('fth%d'%(k%2),('#e88ab0','#f6efe8')[k%2],.7,(60,60,6,.9))) for k in range(3)]
     TL=math.radians(-22);HB=(0,-.03,1.88);grp=lambda L:group(L,HB,(TL,0,0))
     up=[];g_head=grp(hd);g_eye=grp(eyes);g_lid=grp(lids);g_m0=grp(m0);g_m1=grp(m1)
     # σώμα
@@ -103,6 +108,16 @@ def build(p):
     if t in('cook','apronf'):up.append(fuse([ball(0,-.085,.95 if t=='cook' else .9,.29*w,.245*w,.4 if t=='cook' else .34)],cloth('ap','#f1ede2'),.02,3,.03,.12))
     if t=='robe':
         up.append(lathe([(.0,1.3),(.3,1.25),(.33,1.0),(.38,.5),(.46,.03),(.44,.02),(.2,.5)],T,96,lambda a,z,r:.03*math.sin(a*8)*max(0,1.1-z)));GS=mat('silver','#c9ccd4',.2,Metallic=1);up+=[box(0,-.31,1.02,.035,.03,.2,GS,.008),box(0,-.312,1.05,.12,.03,.035,GS,.008),tube([(-.17,-.12,1.45),(-.1,-.28,1.25),(0,-.32,1.13),(.1,-.28,1.25),(.17,-.12,1.45)],.009,GS)]
+    ex=p.get('ex')
+    if ex=='navy':
+        G2=mat('gold2','#d9a53a',.2,Metallic=1);up+=[ball(s*.17*w,-(.268-.02*abs(i-1))*w,1.22-i*.16,.03,.018,.03,G2) for s in(-1,1) for i in range(3)]+[box(s*.36*w,0,1.5,.2,.2,.035,G2,.012,(0,s*.35,0)) for s in(-1,1)]
+    if ex=='sash':
+        for j,cc in enumerate(('#f4f1ea','#1f5a9c','#f4f1ea')):up.append(tube([(math.cos(a)*(.372*w)+.0,math.sin(a)*(.285*w)-.02,1.12+.3*math.cos(a)+(j-1)*.075) for a in[i*math.pi/12 for i in range(25)]],[.045]*25,cloth('ss%d'%(j%2),cc),10,2))
+        up.append(ball(-.38*w,-.05,.83,.09,.06,.09,mat('gold2','#d9a53a',.2,Metallic=1)))
+    if ex=='pearls':
+        up+=[ball(math.cos(a)*.2,-.09+math.sin(a)*.2,1.47-.12*max(0,-math.sin(a)),.034,.034,.034,mat('prl','#f4f1ea',.1,Coat_Weight=1)) for a in[i*6.283/20 for i in range(20)]]+[ball(.17,-.24,1.3,.05,.03,.05,mat('gold2','#d9a53a',.2,Metallic=1))]
+    if ex=='open':
+        up+=[fuse([ball(0,-.105*w,1.25,.1*w,.2*w,.2)],S,.016,3),tube([(-.13,-.2,1.44),(-.08,-.3,1.24),(0,-.33,1.16),(.08,-.3,1.24),(.13,-.2,1.44)],.014,mat('gold2','#d9a53a',.2,Metallic=1)),ball(0,-.345,1.14,.035,.015,.035,mat('gold2','#d9a53a',.2,Metallic=1)),torus(.285*w,.035,(0,0,.74),(0,0,0),mat('bl','#15100e',.4),(1,.76,1))]
     # πόδια σε τρία βήματα
     bare=dress or p.get('bare');LG=cloth('leg',p.get('leg') or (dk(c,.9) if t in('suit','tux') else '#2f3a4c' if not F else '#2a2a36'));SH=mat('shoe',p.get('shoe','#2a1a12' if not F else dk(c,.5)),.35,Coat_Weight=.3);legs=[]
     for q in(0,1,-1):
