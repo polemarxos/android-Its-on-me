@@ -1,7 +1,7 @@
 # τέταρτη παρτίδα φωνών (0.13.0): λέξεις στο l4.json. Προστίθενται στο voices.js
 import glob,json,os,base64,numpy as np
 from vx2 import cut,load,enc,SR
-D=json.load(open('l4.json'));K={'Ilias 1':'Ilias1z','Chara 1':'Chara1z','Efterpi':'Efterpiy','Pappous 2':'Pappous2y','Grandma':'hgran4','Marina':'hbride4','Pappous 1':'hpapas4','Chara 3':'hwaitress4','Ilias 2':'hme4'}
+D=json.load(open('l4.json'));K={'Ilias 1':'Ilias1z','Chara 1':'Chara1z','Efterpi':'Efterpiz','Pappous 2':'Pappous2z','Grandma':'hgran4','Marina':'hbride4','Pappous 1':'hpapas4','Chara 3':'hwaitress4','Ilias 2':'hme4'}
 p='/home/claude/android-its-on-me/web/voices.js';t=open(p).read();V=json.loads(t[t.index('const VOX=')+10:t.rindex(';')]);bad=[];who={}
 V['a']={k:v for k,v in V['a'].items() if k.split('.')[0] not in K.values()};os.makedirs('cutv4',exist_ok=True)
 for v,ks in D.items():

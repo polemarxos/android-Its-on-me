@@ -1,15 +1,5 @@
-**Ελληνικά:** Η πρώτη δημόσια έκδοση. Κατέβασε το `ItsOnMe.apk` και άνοιξέ το στο κινητό. Από εδώ και πέρα το παιχνίδι ενημερώνεται μόνο του.
+**Ελληνικά:** Εννιά ατάκες που είχαν χάσει τη φωνή τους ακούγονται ξανά, όπως «Τίνος είσαι εσύ;» και «Δεν ακούω τίποτα!». Σε αυτές το παιχνίδι κόμπιαζε και για μια στιγμή.
 
-- 5 μαγαζιά με το δικό τους αφεντικό: ταβέρνα, παραλία, πλατεία χωριού, γάμος, μπουζούκια
-- 6 τραπέζια σε κάθε βραδιά, 90 αστέρια, 24 βραβεία και δύσκολη βραδιά
-- 7 ήρωες, ανάμεσά τους η γιαγιά με την παντόφλα που γυρίζει
-- Όλες οι ατάκες με φωνή
-
-**English:** The first public version. Download `ItsOnMe.apk` and open it on the phone. From now on the game updates itself.
-
-- 5 places, each with its own boss: taverna, beach, village square, wedding, bouzouki club
-- 6 tables a night, 90 stars, 24 awards and a hard mode
-- 7 heroes, among them the grandma whose slipper always comes back
-- Every line is spoken. The game is in Greek only
+**English:** Nine lines that had lost their voice speak again. The game also hitched for an instant when one of them came up.
 
 Android 8 ή νεότερο / Android 8 or newer.

@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.15.1",
+    "date": "2026-12-24",
+    "changes": [
+      "Nine lines that had lost their voice speak again, such as “Whose kid are you?” and “I can’t hear a thing!”. The game also hitched for an instant when one of them came up."
+    ],
+    "changes_el": [
+      "Εννιά ατάκες που είχαν χάσει τη φωνή τους ακούγονται ξανά, όπως «Τίνος είσαι εσύ;» και «Δεν ακούω τίποτα!». Σε αυτές το παιχνίδι κόμπιαζε και για μια στιγμή."
+    ]
+  },
+  {
     "version": "0.15.0",
     "date": "2026-12-24",
     "changes": [
