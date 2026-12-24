@@ -10,4 +10,4 @@ A brawl in a Greek taverna over who gets to pay the bill. Time only moves when y
 - `app/` the Android app around it
 - `art/` the icon and the script that renders it. Hand model: WebXR Input Profiles, MIT (`art/hand-LICENSE.md`)
 - Font: Fira Sans Extra Condensed, SIL Open Font License (`web/fonts/OFL.txt`)
-- Sounds: made with ElevenLabs Sound Effects, packed in `web/sounds.js`
+- Sounds and voices: made with ElevenLabs (Sound Effects, Eleven v4), packed in `web/sounds.js` and `web/voices.js`
