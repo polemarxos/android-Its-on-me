@@ -38,6 +38,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="ov"></div>
 <script src="people.js"></script>
 <script src="menu.js"></script>
+<script src="sounds.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), cv=$('c'), g=cv.getContext('2d'), INK='#241a2b', TAU=Math.PI*2, AW=9, AH=14;
@@ -85,11 +86,19 @@ let W,H,S,ox,oy,dpr,lvl=0,mode='menu',T=0,pl,en,fl,it,parts,dec,txt,wave,ts=.03,
 
 /* ---------- ήχος ---------- */
 let ac=null,out,nb,mute=false,beat=0,bi=0;
-const wake=()=>{try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.connect(ac.createDynamicsCompressor()).connect(ac.destination);nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}if(ac.state==='suspended')ac.resume()}catch(e){}};
+const wake=()=>{try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.connect(ac.createDynamicsCompressor()).connect(ac.destination);nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const x=nb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;loadSnd()}if(ac.state==='suspended')ac.resume()}catch(e){}};
 function tone(f,d,v,ty='sine',to=f,at=0){if(!ac||mute)return;const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(out);o.start(t);o.stop(t+d)}
 function hiss(d,v,f,ty='highpass',at=0){if(!ac||mute)return;const s=ac.createBufferSource(),q=ac.createBiquadFilter(),a=ac.createGain(),t=ac.currentTime+at;s.buffer=nb;q.type=ty;q.frequency.value=f;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(q).connect(a).connect(out);s.start(t,Math.random()*.5);s.stop(t+d)}
 const SFX={smash(){hiss(.25,.35,2600);for(let i=0;i<6;i++)tone(rnd(1800,4600),rnd(.05,.2),.05,'triangle',1500,i*.025)},thud(){tone(120,.2,.5,'sine',45);hiss(.1,.3,700,'lowpass')},whoosh(){hiss(.18,.14,900,'bandpass')},grab(){tone(700,.06,.1,'square',1000)},tray(){tone(900,.6,.14,'sine',880);tone(1430,.5,.1,'sine',1400);tone(2210,.35,.07)},wood(){tone(210,.12,.4,'square',90);hiss(.2,.3,1300,'bandpass')},lose(){tone(300,.7,.2,'sawtooth',60)},splat(){hiss(.2,.4,600,'lowpass');tone(180,.18,.25,'sine',60)},coin(){tone(1300,.07,.07,'square');tone(1750,.16,.07,'square',1750,.06)},bong(){tone(520,.7,.2,'sine',510);tone(1240,.4,.1,'sine',1200)},win(){[392,494,587,784].forEach((f,i)=>tone(f,.25,.12,'triangle',f,i*.09))}};
-const sfx=n=>{SFX[n]();evs.push(n)};
+SFX.bottle=SFX.smash;SFX.table=()=>{SFX.wood();SFX.smash()};
+/* ηχογραφημένοι ήχοι: μέχρι να φορτώσουν (ή αν δεν φορτώσουν) παίζουν οι συνθετικοί από πάνω */
+const VOL={smash:.6,bottle:.6,wood:.7,table:.8,bong:.55,splat:.7,thud:.85,whoosh:.4},buf={},lastN={},lastT={};let amb={},ambOn='';
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+function loadSnd(){if(typeof SND==='undefined')return;for(const k in SND){const v=SND[k];if(Array.isArray(v))v.forEach(d=>ac.decodeAudioData(b64(d),b=>(buf[k]=buf[k]||[]).push(b),()=>{}));else ac.decodeAudioData(b64(v.d),b=>{const s=ac.createBufferSource(),q=ac.createBiquadFilter(),a=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=.12;s.loopEnd=.12+v.l;q.type='lowpass';q.frequency.value=9000;a.gain.value=0;s.connect(q).connect(a).connect(out);s.start(0,.12+Math.random()*v.l*.9);amb[k]={s,q,a}},()=>{})}}
+function play(n){if(!ac||mute)return;const l=buf[n];if(!l||!l.length)return SFX[n]();const t=ac.currentTime;if(t-(lastT[n]??-9)<.035)return;lastT[n]=t;let i=Math.random()*l.length|0;if(i===lastN[n])i=(i+1)%l.length;lastN[n]=i;const s=ac.createBufferSource(),a=ac.createGain();s.buffer=l[i];s.playbackRate.value=rnd(.93,1.08);a.gain.value=VOL[n];s.connect(a).connect(out);s.start()}
+/* η βοή της ταβέρνας: όσο στέκεσαι ακούγεται πνιχτή και αργή, στο Ζεϊμπέκικο και στον κουμπάρο γίνεται γλέντι */
+function ambience(){if(!ac)return;const t=ac.currentTime,slow=mode==='play'?clamp(ts,0,1):1,on=(lvl===3||lvl===5)&&mode!=='menu'?'party':'taverna';for(const k in amb){const o=amb[k],v=mute||k!==on?0:mode==='play'?.3+.25*slow:mode==='dead'?.25:mode==='menu'?.3:.5;o.a.gain.setTargetAtTime(v,t,mute?.02:.25);o.q.frequency.setTargetAtTime(500+8500*slow*slow,t,.08);o.s.playbackRate.setTargetAtTime(.72+.28*slow,t,.1)}}
+const sfx=n=>{play(n);evs.push(n)};
 /* μπουζούκι που ακολουθεί τον χρόνο: δικό μου μοτίβο */
 const TUNE=[0,7,3,7, 1,7,4,7, 0,7,3,8, 7,4,3,1], ROOT=294;
 function music(dt){beat+=dt;while(beat>.17){beat-=.17;const n=TUNE[bi%16],f=ROOT*2**(n/12)*(bi%32>15?1.3348:1);const k=clamp(ts,.25,1);tone(f*(.94+.06*k),.22/k**.5,.05,'triangle');tone(f*2.003,.12,.02,'sawtooth');if(bi%4===0)tone(f/4,.25,.09,'triangle');bi++}}
@@ -121,8 +130,8 @@ function throwIt(o,k,tx,ty,me){
  const a=Math.atan2(ty-o.y,tx-o.x),v=me?SP[k]:(k==='bottle'?8.2:k==='chair'?6.5:7)*(1+nd()*.07),f={k,x:o.x+Math.cos(a)*.45,y:o.y+Math.sin(a)*.45,vx:Math.cos(a)*v,vy:Math.sin(a)*v,me,by:o,r:0,tr:[],n:0,d:0,b:0};if(k==='oil'||k==='baklavas')f.land=Math.max(.8,Math.hypot(tx-o.x,ty-o.y)-.45);if(k==='slip')f.out=.6;if(k==='pita'){f.back=pl.pn>0;f.out=.55}if(k==='plate')f.v=o.v||0;fl.push(f);sfx('whoosh');return f}
 function puddle(x,y,s){pud.push({x,y,r:s?1.25:1.15,l:s?9:11,s});sfx('splat');if(pud.length>4)pud.shift()}
 const FCOL={souvlaki:'#9a4f26',tzatziki:'#fdfdf6',tomato:'#dd3b2c',psomi:'#dda45c',kefte:'#8a4a26',pastitsio:'#e9c06a',pita:'#d9973c',louk:'#dd9a3e',ouzo:'#cfe9f5'};
-function brk(f){if(f.k==='chair'){sfx('wood');shards(f.x,f.y,'#a8693a',7)}else if(f.k==='melon'){sfx('splat');shards(f.x,f.y,'#e2433a',12);shards(f.x,f.y,'#2f8f46',6)}else if(f.k==='octo'){sfx('splat')}else if(f.k==='oil')puddle(f.x,f.y);else if(f.k==='baklavas')puddle(f.x,f.y,1);else if(FCOL[f.k]){sfx(f.k==='pastitsio'?'bong':'splat');if(f.k==='ouzo')sfx('smash');shards(f.x,f.y,FCOL[f.k],f.k==='kefte'||f.k==='louk'?4:9)}else if(f.k==='pan'){sfx('bong');it.push({k:'plate',x:clamp(f.x,.5,AW-.5),y:clamp(f.y,2.3,AH-.5)})}
- else{sfx('smash');shards(f.x,f.y,f.k==='bottle'?'#3f8f5a':'#ffffff');if(f.me&&has('shard'))for(const e of en)if(e.hp>0&&e.st!=='in'&&e.st!=='stun'&&dist(e,f)<1.4){e.st='stun';e.t=.8}}}
+function brk(f){if(f.k==='chair'){sfx('wood');shards(f.x,f.y,'#a8693a',7)}else if(f.k==='melon'){sfx('splat');shards(f.x,f.y,'#e2433a',12);shards(f.x,f.y,'#2f8f46',6)}else if(f.k==='octo'){sfx('splat')}else if(f.k==='oil')puddle(f.x,f.y);else if(f.k==='baklavas')puddle(f.x,f.y,1);else if(FCOL[f.k]){sfx(f.k==='pastitsio'?'bong':'splat');if(f.k==='ouzo')sfx('bottle');shards(f.x,f.y,FCOL[f.k],f.k==='kefte'||f.k==='louk'?4:9)}else if(f.k==='pan'){sfx('bong');it.push({k:'plate',x:clamp(f.x,.5,AW-.5),y:clamp(f.y,2.3,AH-.5)})}
+ else{sfx(f.k==='bottle'?'bottle':'smash');shards(f.x,f.y,f.k==='bottle'?'#3f8f5a':'#ffffff');if(f.me&&has('shard'))for(const e of en)if(e.hp>0&&e.st!=='in'&&e.st!=='stun'&&dist(e,f)<1.4){e.st='stun';e.t=.8}}}
 function ko(e,vx,vy){if(e.hp>1){e.hp--;e.st='stun';e.t=.5;e.vx=vx*.3;e.vy=vy*.3;e.blind=0;sfx('thud');shake=.2;burst=Math.max(burst,.08);say(e.x,e.y-2.4,pick(['Αυτό ήταν;','Στα βαφτίσια δεν χτυπούσες έτσι!','Θα πληρώσω, ακούς;']));hud();return false}
  e.hp=0;e.st='ko';e.t=0;e.vx=vx*.35;e.vy=vy*.35;sfx('thud');shake=.25;burst=Math.max(burst,.1);if(e.arm){it.push({k:e.arm,x:clamp(e.x+rnd(-.5,.5),.5,AW-.5),y:clamp(e.y+.5,2.3,AH-.5)});e.arm=null}
  if(e.k==='ku'){tip(100,'Κέρασες τον κουμπάρο!',e.x,e.y-2.4);shake=.6}else{tip(5);if(Math.random()<.5)say(e.x,e.y-1.9,pick(DOWN))}return true}
@@ -146,7 +155,7 @@ function hurt(vx,vy,fist){if(pl.dead||mode!=='play')return false;
 function drop1(){if(pl.hold==='loukoumades'&&--pl.dur>0)return;pl.hold=pl.pok;pl.pok=null;if(!pl.hold&&pl.slip){pl.hold='slip';pl.slip=0}}
 function take(k){if(pl.hold==='slip'){pl.slip=1;pl.hold=k}else if(!pl.hold)pl.hold=k;else pl.pok=k;if(k==='pan')pl.dur=sv.hero==='cook'?5:3;if(k==='loukoumades')pl.dur=3;if(k==='pita')pl.pn=2;sfx('grab')}
 const canTake=()=>!pl.hold||pl.hold==='slip'||has('two')&&!pl.pok;
-function flip(t){const dx=t.x-pl.x,dy=t.y-pl.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;t.flip=1;t.a=ux;t.hp=3;t.x=clamp(t.x+ux*.35,.8,AW-.8);t.y=clamp(t.y+uy*.35,2.4,AH-.8);sfx('wood');sfx('smash');shake=.25;burst=.16;pl.act=.25;pl.ax=ux;pl.ay=uy;
+function flip(t){const dx=t.x-pl.x,dy=t.y-pl.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;t.flip=1;t.a=ux;t.hp=3;t.x=clamp(t.x+ux*.35,.8,AW-.8);t.y=clamp(t.y+uy*.35,2.4,AH-.8);sfx('table');shake=.25;burst=.16;pl.act=.25;pl.ax=ux;pl.ay=uy;
  for(const o of it.filter(o=>o.tb===t)){it.splice(it.indexOf(o),1);const a=rnd(-.35,.35),f=throwIt({x:t.x,y:t.y},o.k,t.x+(ux*Math.cos(a)-uy*Math.sin(a))*4,t.y+(uy*Math.cos(a)+ux*Math.sin(a))*4,1);f.ig=t;f.by=pl}
  let n=0;for(const e of en)if(e.hp>0&&e.st!=='in'){const ex=e.x-t.x,ey=e.y-t.y;if(Math.hypot(ex,ey)<1.55&&ex*ux+ey*uy>-.3){if(e.k==='ku'){e.st='stun';e.t=1}else ko(e,ux*9,uy*9);n++}}
  if(n)tip(5*n,'Οπα!',t.x,t.y-1.6);else say(pl.x,pl.y-1.9,'ΟΠΑ!')}
@@ -357,10 +366,10 @@ function frame(rt){OB=obst();
   if(step===0&&moved>.5)step=1;toast-=rt;const tp=lvl===0&&sv.night===1?TIPS[step]||'':'';if($('tip').textContent!==tp){$('tip').textContent=tp;$('tip').style.display=tp?'block':'none'}}
  else if(mode==='won'||mode==='dead'){if(!endT){deadT=pick(LOSE);$('tip').style.display='none';$('tip').textContent=''}endT+=rt;pl.mx=pl.my=0;sim(rt*(endT<.7?.22:.6));if(mode==='won'&&endT>1.3)replay()}
  flash=Math.max(0,flash-rt*3);
- if(mode==='replay'){const a=rp|0;rp+=rt*60;if(rp>=rec.length+40)rp=0;for(let i=a+1;i<=Math.min(rp|0,rec.length-1);i++)for(const n of rec[i].ev)SFX[n]();draw(rec[Math.min(rp|0,rec.length-1)])}
+ if(mode==='replay'){const a=rp|0;rp+=rt*60;if(rp>=rec.length+40)rp=0;for(let i=a+1;i<=Math.min(rp|0,rec.length-1);i++)for(const n of rec[i].ev)play(n);draw(rec[Math.min(rp|0,rec.length-1)])}
  else draw(live())}
-let last=0,manual=false,quiet=false;function loop(t){requestAnimationFrame(loop);const rt=Math.min(.04,(t-last)/1000||0);last=t;if(!manual)frame(rt)}
-window.kv={night,home,shop,deal,again,flip,sv:()=>sv,set:o=>{sv=Object.assign(FRESH(),o)},cards:()=>cards,setCards:a=>{cards=new Set(a)},live:n=>lives=n,get lives(){return lives},get tabs(){return tabs},get pud(){return pud},give:k=>{pl.hold=k;pl.dur=3;pl.pn=2},guy,item,ctx:g,setT:t=>T=t,act,start,frame,man:v=>manual=v,quiet:v=>quiet=v,setJ:(x,y)=>{joy=(x||y)?{id:-1,x:0,y:0,dx:x,dy:y}:null},LV,replayAt:n=>{rp=n},get s(){return{pl,en,fl,it,mode,T,lvl,rec,wave,ts}}};
+let last=0,manual=false,quiet=false;function loop(t){requestAnimationFrame(loop);const rt=Math.min(.04,(t-last)/1000||0);last=t;if(!manual)frame(rt);ambience()}
+window.kv={play,snd:()=>({buf,amb,ac}),wake,night,home,shop,deal,again,flip,sv:()=>sv,set:o=>{sv=Object.assign(FRESH(),o)},cards:()=>cards,setCards:a=>{cards=new Set(a)},live:n=>lives=n,get lives(){return lives},get tabs(){return tabs},get pud(){return pud},give:k=>{pl.hold=k;pl.dur=3;pl.pn=2},guy,item,ctx:g,setT:t=>T=t,act,start,frame,man:v=>manual=v,quiet:v=>quiet=v,setJ:(x,y)=>{joy=(x||y)?{id:-1,x:0,y:0,dx:x,dy:y}:null},LV,replayAt:n=>{rp=n},get s(){return{pl,en,fl,it,mode,T,lvl,rec,wave,ts}}};
 /* ήχος: σταματάει όταν φεύγεις από το παιχνίδι. Κουμπί «πίσω» του Android */
 document.addEventListener('visibilitychange',()=>{joy=null;if(!ac)return;document.hidden?ac.suspend():ac.resume()});
 window.BACKKEY=()=>{if($('ov').classList.contains('shop')){home();return true}return false};
